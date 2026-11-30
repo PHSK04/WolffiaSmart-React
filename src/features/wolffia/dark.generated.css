@@ -75,6 +75,10 @@
 .dark .wf-switch > span {
   background: hsl(0 0% 13%);
 }
+.dark .wf-brand-mark {
+  border: 1px solid hsl(90 18% 30%);
+  background: hsl(0 0% 13%);
+}
 .dark .wf-auth {
   background: hsl(90 30% 16%);
 }

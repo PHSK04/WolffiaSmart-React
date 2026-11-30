@@ -367,9 +367,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 6px;
+  border: 1px solid #e2e8dc;
   border-radius: 12px;
-  background: var(--wf-accent);
+  background: white;
 }
 .wf-brand b {
   display: block;
@@ -462,7 +463,7 @@
   min-width: 0;
 }
 .wf-auth-hero .wf-brand-mark {
-  padding: 9px;
+  padding: 7px;
   border-radius: 14px;
 }
 .wf-auth-hero .wf-brand b {
@@ -2197,7 +2198,7 @@
     font-size: 11px;
   }
   .wf-auth-hero .wf-brand-mark {
-    padding: 8px;
+    padding: 6px;
   }
   .wf-orb {
     display: none;

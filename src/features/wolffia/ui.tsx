@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { designAssets } from './designAssets';
+import greencropLogo from './assets/greencrop-logo.png';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -133,7 +134,7 @@ export function Brand({ auth = false, onClick }: { auth?: boolean; onClick?: () 
   return (
     <button className="wf-brand" onClick={onClick} type="button" aria-label={t('WolffiaSmart หน้าหลัก')}>
       <span className="wf-brand-mark">
-        <Asset set={auth ? '19:379' : '11:3'} name={auth ? 'imgIcon' : 'imgFrame'} />
+        <img src={greencropLogo} alt="" className="wf-asset" width={auth ? 30 : 28} height={auth ? 30 : 28} />
       </span>
       <span>
         <b>WolffiaSmart</b>
