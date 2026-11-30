@@ -14,12 +14,13 @@ import {
   X,
 } from 'lucide-react';
 import { MinimalDatePicker } from '@/components/ui/minimal-date-picker';
-import { downloadCsv, downloadSimplePdf } from '@/utils/download';
+import { downloadCsv } from '@/utils/download';
 import { useI18n } from '@/i18n/I18nProvider';
 import { MonthPicker } from './MonthPicker';
 import { Action, Notice, Panel, Pill } from './ui';
 import { bangkokNow, type Page } from './model';
 import { sampleHarvests, type Harvest } from './sampleData';
+import { downloadHarvestPdf } from './harvestPdf';
 import bowlPhoto from './assets/harvest-bowl.jpg';
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -69,7 +70,14 @@ export function HarvestScreen({ preview, navigate }: { preview: boolean; navigat
   const pickerLocale = lang === 'en' ? 'EN' : 'TH';
   const today = bangkokNow().date;
   const thisMonth = today.slice(0, 7);
-  const [entries, setEntries] = useState(() => sampleHarvests(today));
+  // Sample rounds share the page's bowl photo so the PDF photo column has something to show.
+  const [entries, setEntries] = useState<Harvest[]>(() =>
+    sampleHarvests(today).map(h => ({ ...h, photo: bowlPhoto })),
+  );
+  // Before the first harvest of a month the cards open on the latest month that has data.
+  const [startMonth] = useState(
+    () => entries.reduce((last, r) => (r.date > last ? r.date : last), '').slice(0, 7) || thisMonth,
+  );
 
   const [date, setDate] = useState(today);
   const [weight, setWeight] = useState(preview ? '1.80' : '');
@@ -77,19 +85,16 @@ export function HarvestScreen({ preview, navigate }: { preview: boolean; navigat
   const [photo, setPhoto] = useState<{ name: string; url: string } | null>(null);
   const [error, setError] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
-  useEffect(
-    () => () => {
-      if (photo) URL.revokeObjectURL(photo.url);
-    },
-    [photo],
-  );
+  // Saved rounds keep their photo's object URL for the PDF, so URLs are freed when the page closes.
+  const photoUrls = useRef<string[]>([]);
+  useEffect(() => () => photoUrls.current.forEach(url => URL.revokeObjectURL(url)), []);
 
-  const [summaryMonth, setSummaryMonth] = useState(thisMonth);
-  const [historyMonth, setHistoryMonth] = useState(thisMonth);
+  const [summaryMonth, setSummaryMonth] = useState(startMonth);
+  const [historyMonth, setHistoryMonth] = useState(startMonth);
   const [showAll, setShowAll] = useState(false);
 
   const [scope, setScope] = useState<'month' | 'range'>('month');
-  const [exportMonth, setExportMonth] = useState(thisMonth);
+  const [exportMonth, setExportMonth] = useState(startMonth);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [format, setFormat] = useState<'csv' | 'pdf'>('csv');
@@ -119,11 +124,18 @@ export function HarvestScreen({ preview, navigate }: { preview: boolean; navigat
       return;
     }
     setError('');
-    setPhoto({ name: file.name, url: URL.createObjectURL(file) });
+    if (photo) URL.revokeObjectURL(photo.url);
+    const url = URL.createObjectURL(file);
+    photoUrls.current.push(url);
+    setPhoto({ name: file.name, url });
   };
-  const clearPhoto = () => {
+  const resetPhoto = () => {
     setPhoto(null);
     if (fileInput.current) fileInput.current.value = '';
+  };
+  const removePhoto = () => {
+    if (photo) URL.revokeObjectURL(photo.url);
+    resetPhoto();
   };
 
   const save = (e: FormEvent) => {
@@ -135,13 +147,13 @@ export function HarvestScreen({ preview, navigate }: { preview: boolean; navigat
     setError('');
     setEntries(list => [
       ...list,
-      { id: `new-${Date.now()}`, date, kg: Math.round(kg * 100) / 100, note: note.trim() },
+      { id: `new-${Date.now()}`, date, kg: Math.round(kg * 100) / 100, note: note.trim(), photo: photo?.url },
     ]);
     setSummaryMonth(date.slice(0, 7));
     setHistoryMonth(date.slice(0, 7));
     setWeight('');
     setNote('');
-    clearPhoto();
+    resetPhoto(); // the saved round now owns the photo
     toast.success(t('บันทึกผลผลิตแล้ว (ข้อมูลจำลอง)'), { duration: 2000 });
   };
 
@@ -155,7 +167,6 @@ export function HarvestScreen({ preview, navigate }: { preview: boolean; navigat
     if (scope === 'range' && from > to) return toast.error(t('วันที่เริ่มต้นต้องไม่เกินวันที่สิ้นสุด'));
     if (!exportRows.length) return toast.error(t('ไม่มีข้อมูลผลผลิตในช่วงที่เลือก'));
     const period = scope === 'month' ? exportMonth : `${from}_${to}`;
-    const total = sumKg(exportRows).toFixed(2);
     setBusy(true);
     try {
       if (format === 'csv') {
@@ -163,16 +174,10 @@ export function HarvestScreen({ preview, navigate }: { preview: boolean; navigat
         const rows = exportRows.map((r, i) => [i + 1, r.date, r.kg.toFixed(2), r.note]);
         downloadCsv(`wolffia-harvest-${period}.csv`, [header, ...rows]);
       } else {
-        // The PDF font covers Latin text only, so the report is in English.
-        await downloadSimplePdf(
+        await downloadHarvestPdf(
           `wolffia-harvest-${period}.pdf`,
-          [
-            'WolffiaSmart harvest export (sample data)',
-            `From ${exportRows[0].date} to ${exportRows[exportRows.length - 1].date}`,
-            `Total ${total} kg in ${exportRows.length} harvests`,
-            'Round,Date,Yield (kg)',
-            ...exportRows.map((r, i) => `${i + 1},${r.date},${r.kg.toFixed(2)}`),
-          ].join('\n'),
+          scope === 'month' ? { month: exportMonth } : { from, to },
+          exportRows,
         );
       }
       toast.success(t('ดาวน์โหลดแล้ว'), { duration: 2000 });
@@ -265,7 +270,7 @@ export function HarvestScreen({ preview, navigate }: { preview: boolean; navigat
                   <img src={photo.url} alt={t('รูปผลผลิตที่เลือก')} />
                   <div>
                     <small title={photo.name}>{photo.name}</small>
-                    <button type="button" aria-label={t('ลบรูป')} onClick={clearPhoto}>
+                    <button type="button" aria-label={t('ลบรูป')} onClick={removePhoto}>
                       <X size={16} />
                     </button>
                   </div>

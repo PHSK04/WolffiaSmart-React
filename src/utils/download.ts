@@ -352,7 +352,11 @@ export function downloadCsv(filename: string, rows: (string | number)[][]) {
 }
 
 export function downloadTextFile(filename: string, content: string, mimeType = 'text/plain;charset=utf-8') {
-  const blob = new Blob([content], { type: mimeType });
+  downloadBlob(filename, new Blob([content], { type: mimeType }));
+}
+
+/** Saves a blob through a temporary link. */
+export function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -410,13 +414,5 @@ export async function downloadSimplePdf(filename: string, content: string) {
   }
 
   const bytes = await pdfDoc.save();
-  const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  downloadBlob(filename, new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }));
 }

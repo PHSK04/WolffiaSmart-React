@@ -59,7 +59,8 @@ export function sampleSeries(key: SensorKey, from: number, to: number, step = st
   return out;
 }
 
-export type Harvest = { id: string; date: string; kg: number; note: string };
+/** `photo` is an image URL: a bundled sample photo or an object URL of the user's upload. */
+export type Harvest = { id: string; date: string; kg: number; note: string; photo?: string };
 const HARVEST_DAYS = [5, 12, 19, 26];
 /** The current month repeats the harvest design's figures: 6.79 kg over 4 harvests. */
 const DESIGN_WEIGHTS = [1.52, 1.68, 2.05, 1.54];
