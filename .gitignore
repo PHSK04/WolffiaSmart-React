@@ -2,6 +2,3 @@ node_modules/
 dist/
 .env*
 *.tsbuildinfo
-
-# Claude Code local settings (permission lists) – never commit
-.claude/
