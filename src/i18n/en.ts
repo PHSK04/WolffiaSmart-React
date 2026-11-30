@@ -625,4 +625,19 @@ export const en: Record<string, string> = {
   สถิติรายเดือน: 'Monthly statistics',
   ดาวน์โหลดรายงานแล้ว: 'Report downloaded',
   ดาวน์โหลดรายงานไม่สำเร็จ: 'Report download failed',
+  // Devices page: boards only
+  'บอร์ดควบคุมถัง A': 'Tank A controller',
+  'บอร์ดควบคุมถัง B': 'Tank B controller',
+  บอร์ดสำรอง: 'Spare board',
+  'ถังเพาะเลี้ยง A': 'Growing tank A',
+  'ถังเพาะเลี้ยง B': 'Growing tank B',
+  ห้องเก็บอุปกรณ์: 'Equipment room',
+  บอร์ดหลัก: 'Primary board',
+  'ตรวจสอบการเชื่อมต่อและสถานะบอร์ด ESP32 ที่ผูกกับบัญชี':
+    'Check the connection and status of the ESP32 boards on this account',
+  บอร์ดทั้งหมด: 'All boards',
+  'บอร์ด ESP32 ที่ผูกกับบัญชีนี้': 'ESP32 boards paired with this account',
+  ชื่อบอร์ด: 'Board name',
+  ตำแหน่ง: 'Location',
+  การใช้งาน: 'Use',
 };

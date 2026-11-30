@@ -922,62 +922,31 @@ function SensorScreen({
     </>
   );
 }
+/** Sample boards for the mock-up: the name is the one set when pairing, `sub` is the board's DEVICE_ID. */
 const previewDevices = [
   {
-    name: 'ESP32',
-    sub: 'DevKit V1',
-    role: 'ตัวควบคุมหลัก',
+    name: 'บอร์ดควบคุมถัง A',
+    sub: 'WOLFFIA-A01',
+    role: 'ถังเพาะเลี้ยง A',
+    protocol: 'Wi-Fi',
+    state: 'ออนไลน์',
+    value: 'บอร์ดหลัก',
+  },
+  {
+    name: 'บอร์ดควบคุมถัง B',
+    sub: 'WOLFFIA-B01',
+    role: 'ถังเพาะเลี้ยง B',
     protocol: 'Wi-Fi',
     state: 'ออนไลน์',
     value: '—',
   },
   {
-    name: 'DS18B20',
-    sub: 'Temperature',
-    role: 'วัดอุณหภูมิน้ำ',
-    protocol: '1-Wire',
-    state: 'เชื่อมต่อแล้ว',
-    value: '27.4 °C',
-  },
-  {
-    name: 'NA521',
-    sub: 'pH sensor',
-    role: 'วัดค่า pH',
-    protocol: 'Analog',
-    state: 'เชื่อมต่อแล้ว',
-    value: '6.60',
-  },
-  {
-    name: 'EC sensor',
-    sub: 'Conductivity',
-    role: 'วัดค่าการนำไฟฟ้า',
-    protocol: 'Analog',
-    state: 'เชื่อมต่อแล้ว',
-    value: '1.18 mS/cm',
-  },
-  {
-    name: 'Camera',
-    sub: 'Tank camera',
-    role: 'ภาพถังเพาะเลี้ยง',
+    name: 'บอร์ดสำรอง',
+    sub: 'WOLFFIA-S01',
+    role: 'ห้องเก็บอุปกรณ์',
     protocol: 'Wi-Fi',
-    state: 'ออนไลน์',
-    value: '1080p',
-  },
-  {
-    name: 'ปั๊มน้ำ',
-    sub: 'Water pump',
-    role: 'หมุนเวียนน้ำ',
-    protocol: 'Relay',
-    state: 'ทำงาน',
-    value: 'เปิดอยู่',
-  },
-  {
-    name: 'ระบบเติมสารละลาย',
-    sub: 'Dosing',
-    role: 'ควบคุมสารละลาย',
-    protocol: 'Relay',
-    state: 'พร้อมทำงาน',
-    value: 'รอคำสั่ง',
+    state: 'ออฟไลน์',
+    value: '—',
   },
 ];
 function DevicesScreen({ preview, data }: { preview: boolean; data: FarmData }) {
@@ -1014,18 +983,18 @@ function DevicesScreen({ preview, data }: { preview: boolean; data: FarmData }) 
     : devices.map(d => ({
         name: d.device_name || d.device_id || 'ESP32',
         sub: d.device_id || '',
-        role: d.location || 'ตัวควบคุมหลัก',
+        role: d.location || '—',
         protocol: 'Wi-Fi',
         state: isOnline(d) ? 'ออนไลน์' : 'ออฟไลน์',
-        value: d.is_primary ? 'อุปกรณ์หลัก' : '—',
+        value: d.is_primary ? 'บอร์ดหลัก' : '—',
       }));
-  const online = preview ? 7 : devices.filter(isOnline).length;
+  const online = preview ? rows.filter(d => d.state === 'ออนไลน์').length : devices.filter(isOnline).length;
   return (
     <>
       <div className="wf-page-heading">
         <div>
           <h1>{t('รายการอุปกรณ์')}</h1>
-          <p>{t('ตรวจสอบการเชื่อมต่อและสถานะอุปกรณ์ทั้งหมดในระบบ')}</p>
+          <p>{t('ตรวจสอบการเชื่อมต่อและสถานะบอร์ด ESP32 ที่ผูกกับบัญชี')}</p>
         </div>
         <div className="wf-inline">
           <Action onClick={() => refresh()} disabled={busy}>
@@ -1042,9 +1011,9 @@ function DevicesScreen({ preview, data }: { preview: boolean; data: FarmData }) 
       <div className="wf-summary-grid">
         {[
           {
-            label: 'อุปกรณ์ทั้งหมด',
+            label: 'บอร์ดทั้งหมด',
             value: rows.length,
-            sub: preview ? t('เซนเซอร์ 3 • ตัวควบคุม 1 • อื่นๆ 3') : t('อุปกรณ์ที่ผูกกับบัญชีนี้'),
+            sub: 'บอร์ด ESP32 ที่ผูกกับบัญชีนี้',
             icon: 'imgIcon2',
           },
           {
@@ -1079,7 +1048,7 @@ function DevicesScreen({ preview, data }: { preview: boolean; data: FarmData }) 
           <table className="wf-table wf-devices-table">
             <thead>
               <tr>
-                {['อุปกรณ์', 'หน้าที่', 'การเชื่อมต่อ', 'สถานะ', 'ค่าล่าสุด', 'อัปเดต', ''].map((l, i) => (
+                {['ชื่อบอร์ด', 'ตำแหน่ง', 'การเชื่อมต่อ', 'สถานะ', 'การใช้งาน', 'อัปเดต', ''].map((l, i) => (
                   <th key={i}>{t(l)}</th>
                 ))}
               </tr>
@@ -1112,9 +1081,7 @@ function DevicesScreen({ preview, data }: { preview: boolean; data: FarmData }) 
                   <td>
                     <Pill tone={d.state === 'ออฟไลน์' ? 'neutral' : 'good'}>{t(d.state)}</Pill>
                   </td>
-                  <td>
-                    <b>{t(d.value)}</b>
-                  </td>
+                  <td>{d.value === 'บอร์ดหลัก' ? <Pill tone="good">{t(d.value)}</Pill> : '—'}</td>
                   <td>{data.updated}</td>
                   <td>
                     <button
