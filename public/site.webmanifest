@@ -1,0 +1,13 @@
+{
+  "name": "WolffiaSmart",
+  "short_name": "WolffiaSmart",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f5ee",
+  "theme_color": "#1f3b14",
+  "icons": [
+    { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
