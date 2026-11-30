@@ -7,7 +7,7 @@
     "dev": "vite --port 3012",
     "build": "tsc -b && vite build",
     "build:gh": "tsc -b && vite build --base=/WolffiaSmart/",
-    "deploy": "npm run build:gh && gh-pages -d dist -b main -r https://github.com/PHSK04/WolffiaSmart.git --nojekyll -m \"Deploy from WolffiaSmart-React\"",
+    "deploy": "npm run build && gh-pages -d dist -b main -r https://github.com/wolffiasmart/wolffiasmart.github.io.git --nojekyll -m \"Deploy from WolffiaSmart-React\"",
     "preview": "vite preview",
     "format": "prettier --write src",
     "format:check": "prettier --check src",
