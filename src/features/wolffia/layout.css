@@ -497,3 +497,160 @@
     width: 100%;
   }
 }
+
+/* Overview control card: mode switch, process status, START/STOP and the mode note. */
+.wolffia .wf-control .wf-card-heading .wf-icon-chip {
+  background: #8cc43c;
+}
+.wolffia .wf-mode-switch {
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+.wolffia .wf-control .wf-mode-switch .wf-pill {
+  padding: 7px 14px;
+  border: 1px solid #c5ee5f40;
+  background: #c5ee5f26;
+  color: #d7f25e;
+  font-size: 15px;
+  font-weight: 700;
+}
+.wolffia .wf-mode-switch:hover .wf-pill {
+  background: #c5ee5f3d;
+}
+.wolffia .wf-control h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: white;
+}
+.wolffia .wf-control-status,
+.wolffia .wf-control-mode {
+  border: 1px solid #ffffff26;
+  border-radius: 16px;
+  background: #ffffff0d;
+}
+.wolffia .wf-control-status {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+.wolffia .wf-control-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 1px solid #c5ee5f33;
+  border-radius: 14px;
+  background: #c5ee5f1f;
+  color: #d7f25e;
+  text-align: center;
+}
+.wolffia .wf-control-state b {
+  font-size: 18px;
+  font-weight: 700;
+}
+.wolffia .wf-control-state.idle {
+  background: #0000001f;
+}
+.wolffia .wf-control-status > small {
+  text-align: center;
+  font-size: 13px;
+  color: #dfe9d6;
+}
+.wolffia .wf-control-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wolffia .wf-control-actions > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.wolffia .wf-control-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  border: 0;
+  border-radius: 14px;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease;
+}
+.wolffia .wf-control-start {
+  background: linear-gradient(180deg, #3fae3a, #2f952c);
+  box-shadow: 0 8px 18px -8px #2f952c99;
+}
+.wolffia .wf-control-stop {
+  background: linear-gradient(180deg, #e5484d, #cc3338);
+  box-shadow: 0 8px 18px -8px #cc333899;
+}
+.wolffia .wf-control-actions button:hover {
+  filter: brightness(1.07);
+}
+.wolffia .wf-control-actions button:active {
+  transform: scale(0.97);
+}
+.wolffia .wf-control-mode {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+}
+/* When the card is taller than its content, the status box takes the spare height and
+   keeps the current state centred in it; the controls stay at the bottom. */
+.wolffia .wf-control-status {
+  flex: 1 1 auto;
+}
+.wolffia .wf-control-state {
+  margin-top: auto;
+}
+.wolffia .wf-control-status > small {
+  margin-bottom: auto;
+}
+.wolffia .wf-control-mode b {
+  display: block;
+  font-size: 15px;
+  color: #d7f25e;
+}
+.wolffia .wf-control-mode small {
+  display: block;
+  font-size: 13px;
+  color: #dfe9d6;
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .wolffia .wf-control {
+    align-items: stretch;
+  }
+  .wolffia .wf-control .wf-card-heading {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .wolffia .wf-control-status {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .wolffia .wf-control-actions {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+  }
+  .wolffia .wf-control-mode {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}

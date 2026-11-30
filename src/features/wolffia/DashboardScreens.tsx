@@ -27,7 +27,7 @@ import { MinimalTimePicker } from '@/components/ui/minimal-time-picker';
 import { authService, type AdminDbDeviceRow } from '@/features/auth/services/authService';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { CabinetStatus } from '@/contexts/MachineContext';
-import { CabinetPanel } from './CabinetPanel';
+import { ControlCard } from './ControlCard';
 import { HarvestScreen } from './HarvestScreen';
 import { ReportsScreen } from './ReportsScreen';
 import { setActiveDeviceIdValue, useActiveDeviceId } from '@/hooks/useActiveDeviceId';
@@ -142,8 +142,6 @@ export function DashboardScreens({
   const { t } = useI18n();
   const [modal, setModal] = useState<'session' | 'dose' | 'logout' | null>(initialModal || null);
   const [search, setSearch] = useState('');
-  const [mode, setMode] = useState('Auto');
-  const cabinet = preview ? null : (data.cabinet ?? null);
   // Readings only show while the board sends, so a stale dry-probe flag must not either.
   const probeDry = !preview && keys.some(k => probeOutOfWater(data, k));
   useEffect(() => setModal(initialModal || null), [initialModal]);
@@ -357,99 +355,7 @@ export function DashboardScreens({
                 );
               })}
             </Panel>
-            <Panel className="wf-control">
-              <Heading
-                title={t('ระบบควบคุม')}
-                description={
-                  cabinet ? t('ตู้ควบคุม ESP32 • ดูสถานะอย่างเดียว') : t('ESP32 • ถังเพาะเลี้ยง A')
-                }
-                icon="imgIcon5"
-                right={
-                  cabinet && !data.connected ? (
-                    <Pill tone="neutral">{t('ออฟไลน์')}</Pill>
-                  ) : cabinet?.fault ? (
-                    <Pill tone="live">FAULT</Pill>
-                  ) : (
-                    <Pill tone="lime">{cabinet ? cabinet.mode : mode.toUpperCase()}</Pill>
-                  )
-                }
-              />
-              <div className="wf-rack">
-                <Asset name="imgRack" alt={t('ชั้นเพาะเลี้ยงพร้อมระบบควบคุม ESP32')} />
-              </div>
-              {cabinet ? (
-                <CabinetPanel cabinet={cabinet} connected={data.connected} />
-              ) : (
-                <>
-                  <div className="wf-mode-tabs">
-                    {['Manual', 'Auto'].map(m => (
-                      <button
-                        key={m}
-                        className={mode === m ? 'active' : ''}
-                        onClick={() => {
-                          if (!preview) {
-                            toast.info(t('โหมดอัตโนมัติควบคุมจากเฟิร์มแวร์ ESP32'));
-                            return;
-                          }
-                          setMode(m);
-                        }}
-                        aria-pressed={mode === m}
-                      >
-                        {m}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="wf-control-device">
-                    <span className="wf-icon-chip">
-                      <Asset name="imgIcon6" />
-                    </span>
-                    <div>
-                      <b>{t('ปั๊มน้ำหมุนเวียน')}</b>
-                      <small>{data.pump ? t('กำลังทำงาน') : t('ปิดอยู่')}</small>
-                    </div>
-                    <Toggle
-                      label={t('ปั๊มน้ำหมุนเวียน')}
-                      checked={data.pump}
-                      disabled={!preview && (!data.connected || data.locked)}
-                      onChange={() => data.togglePump(0)}
-                    />
-                  </div>
-                  <div className="wf-control-device">
-                    <span className="wf-icon-chip">
-                      <Asset name="imgIcon7" />
-                    </span>
-                    <div>
-                      <b>{t('ระบบเติมสารละลาย')}</b>
-                      <small>{data.dosing ? t('กำลังทำงาน') : t('พร้อม • รอคำสั่ง')}</small>
-                    </div>
-                    <Toggle
-                      label={t('ระบบเติมสารละลาย')}
-                      checked={data.dosing}
-                      disabled={!preview && (!data.connected || data.locked)}
-                      onChange={() => (data.dosing ? data.togglePump(1) : setModal('dose'))}
-                    />
-                  </div>
-                  <div className="wf-water-level">
-                    <div className="wf-between">
-                      <span>{t('ระดับน้ำในถัง')}</span>
-                      <b>{preview ? '88%' : '—'}</b>
-                    </div>
-                    <div>
-                      <i style={{ width: preview ? '88%' : '0%' }} />
-                    </div>
-                  </div>
-                  <Action
-                    variant="lime"
-                    className="wf-full"
-                    disabled={!preview && (!data.connected || data.locked)}
-                    onClick={() => setModal('dose')}
-                  >
-                    <Asset name="imgIcon8" />
-                    {t('สั่งเติมสารละลายทันที')}
-                  </Action>
-                </>
-              )}
-            </Panel>
+            <ControlCard preview={preview} />
           </div>
         </>
       )}
