@@ -1,0 +1,514 @@
+/* Harvest page (ผลผลิต). Dark colours are generated into dark.generated.css (npm run theme:dark). */
+.wolffia .wf-harvest-entry {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 28px;
+  padding: 22px;
+  border: 2px solid #c5ee5f;
+  border-radius: 28px;
+}
+.wolffia .wf-harvest-photo {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.wolffia .wf-harvest-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.wolffia .wf-harvest-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.wolffia .wf-harvest-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.wolffia .wf-harvest-head h3 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.wolffia .wf-harvest-head small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+.wolffia .wf-harvest-form > .wf-harvest-head h3 {
+  font-size: 24px;
+}
+.wolffia .wf-harvest-form > .wf-harvest-head small {
+  font-size: 14px;
+}
+.wolffia .wf-harvest-chip {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #e4f4de;
+  color: #2e7d32;
+}
+.wolffia .wf-harvest-form > .wf-harvest-head .wf-harvest-chip {
+  width: 52px;
+  height: 52px;
+}
+.wolffia .wf-harvest-more {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #13230f;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+.wolffia .wf-harvest-more:hover {
+  background: #f0f5ea;
+}
+.wolffia .wf-harvest-more.open {
+  transform: rotate(90deg);
+}
+
+/* Entry form: labels beside inputs, the photo picker in its own column. */
+.wolffia .wf-harvest-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  gap: 28px;
+}
+.wolffia .wf-harvest-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.wolffia .wf-harvest-row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.wolffia .wf-harvest-row.top {
+  align-items: start;
+}
+.wolffia .wf-harvest-row.top .wf-harvest-label {
+  padding-top: 12px;
+}
+.wolffia .wf-harvest-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #13230f;
+}
+.wolffia .wf-harvest-label i {
+  font-style: normal;
+  color: #e5444b;
+  margin-left: 2px;
+}
+.wolffia .wf-harvest-date > button {
+  height: 49px;
+  border-radius: 12px;
+  border-color: #e2e8dc;
+  background: white;
+  box-shadow: none;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.wolffia .wf-harvest-date > button svg {
+  width: 20px;
+  height: 20px;
+  color: #2e7d32;
+}
+.wolffia .wf-harvest-date.small > button {
+  height: 42px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 13px;
+}
+.wolffia .wf-harvest-date.small > button svg {
+  width: 17px;
+  height: 17px;
+}
+.wolffia .wf-harvest-weight {
+  padding-right: 0;
+  overflow: hidden;
+}
+.wolffia .wf-harvest-weight input {
+  font-size: 15px;
+  font-weight: 500;
+}
+.wolffia .wf-harvest-weight span {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  background: #f2f5ee;
+  border-left: 1px solid #e2e8dc;
+  font-weight: 600;
+  color: #13230f;
+}
+.wolffia .wf-harvest-note {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  border: 1px solid #e2e8dc;
+  border-radius: 12px;
+  background: white;
+  color: #13230f;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.wolffia .wf-harvest-note:focus {
+  border: 1.5px solid #1f3b14;
+  box-shadow: 0 0 0 3px #c5ee5f22;
+}
+.wolffia .wf-harvest-note::placeholder {
+  color: #9aa393;
+}
+.wolffia .wf-harvest-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 28px;
+  border-left: 1px solid #e2e8dc;
+  min-width: 0;
+}
+.wolffia .wf-harvest-drop {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  width: 100%;
+  padding: 16px;
+  border: 1.5px dashed #cfd8c6;
+  border-radius: 16px;
+  background: #f5f7f2;
+  color: #13230f;
+  text-align: center;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.wolffia button.wf-harvest-drop:hover {
+  border-color: #86bb51;
+  background: #eef6e2;
+}
+.wolffia .wf-harvest-drop svg {
+  color: #2e7d32;
+}
+.wolffia .wf-harvest-drop b {
+  margin-top: 4px;
+  font-size: 15px;
+}
+.wolffia .wf-harvest-drop.has-photo {
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px;
+  border-style: solid;
+}
+.wolffia .wf-harvest-drop.has-photo img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.wolffia .wf-harvest-drop.has-photo > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.wolffia .wf-harvest-drop.has-photo small {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wolffia .wf-harvest-drop.has-photo button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #fdeced;
+  color: #d93f3f;
+}
+.wolffia .wf-harvest-save {
+  min-height: 53px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+/* Summary, history and download cards. */
+.wolffia .wf-harvest-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.wolffia .wf-harvest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  border-radius: 24px;
+}
+.wolffia .wf-month.select {
+  align-self: flex-start;
+  min-width: 200px;
+  padding: 0;
+  border-radius: 12px;
+}
+.wolffia .wf-month.select .wf-month-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-weight: 600;
+}
+.wolffia .wf-month.select .wf-month-trigger > svg:first-child {
+  color: #5f6b5b;
+}
+.wolffia .wf-month.select .wf-month-caret {
+  margin-left: auto;
+  color: #5f6b5b;
+}
+.wolffia .wf-harvest-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 18px 6px;
+  border-radius: 18px;
+  background: #eef6e2;
+}
+.wolffia .wf-harvest-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  text-align: center;
+}
+.wolffia .wf-harvest-stats > div + div {
+  border-left: 1px solid #d4e6c3;
+}
+.wolffia .wf-harvest-stats svg {
+  color: #2e7d32;
+}
+.wolffia .wf-harvest-stats > div > small {
+  white-space: pre-line;
+  min-height: 36px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.wolffia .wf-harvest-stats b {
+  margin-top: auto;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.wolffia .wf-harvest-stats b small {
+  font-size: 13px;
+  font-weight: 600;
+  color: #13230f;
+}
+.wolffia .wf-harvest-table {
+  font-size: 13px;
+}
+.wolffia .wf-harvest-table th {
+  background: #e4f4de;
+  color: #13230f;
+  font-weight: 600;
+}
+.wolffia .wf-harvest-table td {
+  border-radius: 0;
+  border-bottom: 1px solid #e2e8dc;
+  padding: 12px;
+}
+.wolffia .wf-harvest-table th:not(:first-child),
+.wolffia .wf-harvest-table td:not(:first-child) {
+  text-align: center;
+}
+.wolffia .wf-harvest-table td:first-child::before {
+  display: none;
+}
+.wolffia .wf-harvest-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wolffia .wf-harvest-options legend {
+  /* Floated so the legend sits inside the fieldset instead of on its top border. */
+  float: left;
+  width: 100%;
+  margin-bottom: 0;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #13230f;
+}
+.wolffia .wf-harvest-options.format {
+  padding-top: 16px;
+  border-top: 1px solid #e2e8dc;
+}
+.wolffia .wf-harvest-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.wolffia .wf-harvest-option > .wf-harvest-radio {
+  min-width: 96px;
+}
+.wolffia .wf-harvest-options.format .wf-harvest-option {
+  gap: 10px 12px;
+}
+.wolffia .wf-harvest-options.format .wf-harvest-radio {
+  min-width: 0;
+}
+.wolffia .wf-harvest-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #13230f;
+  cursor: pointer;
+}
+.wolffia .wf-harvest-radio input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #2e7d32;
+  cursor: pointer;
+}
+.wolffia .wf-harvest-range {
+  flex: 1;
+  max-width: 380px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.wolffia .wf-harvest-range > div {
+  flex: 1;
+  min-width: 0;
+}
+.wolffia .wf-harvest-range > span {
+  color: #5f6b5b;
+}
+.wolffia .wf-harvest-download {
+  margin-left: auto;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 14px;
+}
+
+@media (max-width: 1250px) {
+  .wolffia .wf-harvest-entry {
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 22px;
+  }
+  .wolffia .wf-harvest-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 240px);
+    gap: 22px;
+  }
+  .wolffia .wf-harvest-upload {
+    padding-left: 22px;
+  }
+  .wolffia .wf-harvest-row {
+    grid-template-columns: 116px minmax(0, 1fr);
+  }
+  .wolffia .wf-harvest-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wolffia .wf-harvest-grid > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 900px) {
+  .wolffia .wf-harvest-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wolffia .wf-harvest-photo {
+    height: 180px;
+    min-height: 0;
+    object-position: center 70%;
+  }
+  .wolffia .wf-harvest-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wolffia .wf-harvest-upload {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .wolffia .wf-harvest-drop {
+    min-height: 120px;
+  }
+}
+@media (max-width: 760px) {
+  .wolffia .wf-harvest-entry,
+  .wolffia .wf-harvest-card {
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .wolffia .wf-harvest-photo {
+    height: 150px;
+  }
+  .wolffia .wf-harvest-form > .wf-harvest-head h3 {
+    font-size: 20px;
+  }
+  .wolffia .wf-harvest-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .wolffia .wf-harvest-row.top .wf-harvest-label {
+    padding-top: 0;
+  }
+  .wolffia .wf-harvest-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wolffia .wf-harvest-stats b {
+    font-size: 20px;
+  }
+  .wolffia .wf-harvest-option > .wf-harvest-radio {
+    min-width: 0;
+  }
+  .wolffia .wf-harvest-range {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .wolffia .wf-harvest-download {
+    width: 100%;
+    margin-left: 0;
+  }
+}

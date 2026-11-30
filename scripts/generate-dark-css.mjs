@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const dir = new URL('../src/features/wolffia/', import.meta.url);
-const sources = ['wolffia.css', 'layout.css'];
+const sources = ['wolffia.css', 'layout.css', 'harvest.css', 'reports.css'];
 const COLOR = /#[0-9a-fA-F]{3,8}\b|\bwhite\b|rgba?\([^)]*\)/g;
 const COLOR_PROPS =
   /^(color|background(-color|-image)?|border(-(top|right|bottom|left))?(-color)?|outline(-color)?|fill|stroke|text-decoration-color|caret-color|accent-color)$/;

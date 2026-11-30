@@ -70,13 +70,15 @@ export const sensors = {
   },
 } as const;
 export type SensorKey = keyof typeof sensors;
-export type Page = 'overview' | SensorKey | 'devices' | 'profile' | 'notifications' | 'reports' | 'network';
+export type Page =
+  'overview' | SensorKey | 'devices' | 'harvest' | 'profile' | 'notifications' | 'reports' | 'network';
 export const pageLabels: Record<Page, string> = {
   overview: 'ภาพรวม',
   temperature: 'อุณหภูมิ',
   ec: 'EC',
   ph: 'pH',
   devices: 'อุปกรณ์',
+  harvest: 'ผลผลิต',
   profile: 'โปรไฟล์',
   notifications: 'การแจ้งเตือน',
   reports: 'รายงาน',

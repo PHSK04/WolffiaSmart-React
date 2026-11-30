@@ -11,6 +11,8 @@ import { pageLabels, type Page } from './model';
 import { toast } from 'sonner';
 import './wolffia.css';
 import './layout.css';
+import './harvest.css';
+import './reports.css';
 import './dark.generated.css';
 import './dark.css';
 import { I18nProvider, useI18n } from '@/i18n/I18nProvider';
@@ -187,19 +189,6 @@ function WolffiaRouter() {
         <MachineProvider>
           <LiveDashboard page={page} navigate={navigate} logout={leave} modal={modal} />
         </MachineProvider>
-      )}
-      {preview && (
-        <div className="wf-preview-tools">
-          <span>Figma</span>
-          <select aria-label={t('เลือกหน้าพรีวิว')} value={route} onChange={e => navigate(e.target.value)}>
-            {Object.entries(previewScenes).map(([key, label]) => (
-              <option key={key} value={key}>
-                {t(label)}
-              </option>
-            ))}
-          </select>
-          <button onClick={() => navigate('overview')}>{t('แดชบอร์ด')}</button>
-        </div>
       )}
     </>
   );

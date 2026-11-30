@@ -1,4 +1,3 @@
-import { MonthPicker } from './MonthPicker';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { MotionGauge } from './MotionGauge';
 import {
@@ -29,9 +28,9 @@ import { authService, type AdminDbDeviceRow } from '@/features/auth/services/aut
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { CabinetStatus } from '@/contexts/MachineContext';
 import { CabinetPanel } from './CabinetPanel';
-import { getActiveDeviceIdValue, setActiveDeviceIdValue, useActiveDeviceId } from '@/hooks/useActiveDeviceId';
-import { createMyCropYieldEntry, loadMyCropYieldEntries, type CropYieldEntry } from '@/utils/cropYieldStore';
-import { downloadSimplePdf } from '@/utils/download';
+import { HarvestScreen } from './HarvestScreen';
+import { ReportsScreen } from './ReportsScreen';
+import { setActiveDeviceIdValue, useActiveDeviceId } from '@/hooks/useActiveDeviceId';
 import {
   Action,
   Asset,
@@ -45,7 +44,18 @@ import {
   Toggle,
   type AssetSet,
 } from './ui';
-import { bangkokNow, formatValue, pageLabels, readSaved, sensors, type Page, type SensorKey } from './model';
+import { formatValue, pageLabels, readSaved, sensors, type Page, type SensorKey } from './model';
+import {
+  DAY,
+  HOUR,
+  MAX_CUSTOM_SPAN,
+  PRESET_SPANS,
+  bangkokParts,
+  parseBangkok,
+  sampleSeries,
+  stepFor,
+  type Preset,
+} from './sampleData';
 import { useI18n } from '@/i18n/I18nProvider';
 export type FarmData = {
   connected: boolean;
@@ -109,6 +119,7 @@ const backgrounds: Partial<Record<Page, [AssetSet, string]>> = {
   ec: ['14:253', 'img03Ec'],
   ph: ['14:458', 'img04PH'],
   devices: ['15:184', 'img05Devices'],
+  harvest: ['22:786', 'imgP3'],
   profile: ['21:628', 'imgP1'],
   notifications: ['21:869', 'imgP2'],
   reports: ['22:786', 'imgP3'],
@@ -138,7 +149,7 @@ export function DashboardScreens({
   useEffect(() => setModal(initialModal || null), [initialModal]);
   const bg = backgrounds[page] || backgrounds.overview!;
   const status = preview ? t('ESP32 ออนไลน์') : data.connected ? t('ESP32 ออนไลน์') : t('ESP32 ออฟไลน์');
-  const links: Page[] = ['overview', 'temperature', 'ec', 'ph', 'devices', 'reports'];
+  const links: Page[] = ['overview', 'temperature', 'ec', 'ph', 'devices', 'harvest', 'reports'];
   const searchResults = Object.entries(pageLabels).filter(
     ([p, label]) => p !== 'network' && t(label).toLowerCase().includes(search.toLowerCase()),
   );
@@ -454,7 +465,8 @@ export function DashboardScreens({
       {page === 'devices' && <DevicesScreen preview={preview} data={data} />}
       {page === 'profile' && <ProfileScreen preview={preview} onLogout={() => setModal('logout')} />}
       {page === 'notifications' && <NotificationsScreen preview={preview} data={data} navigate={navigate} />}
-      {page === 'reports' && <ReportsScreen preview={preview} data={data} />}
+      {page === 'harvest' && <HarvestScreen preview={preview} navigate={navigate} />}
+      {page === 'reports' && <ReportsScreen />}
       <Dialog open={!!modal} onOpenChange={open => !open && setModal(null)}>
         <DialogContent className="wolffia wf-modal">
           <span className={`wf-success-icon ${modal === 'logout' ? 'danger' : ''}`}>
@@ -505,6 +517,7 @@ export function DashboardScreens({
     </main>
   );
 }
+type TrendRange = { kind: Preset } | { kind: 'custom'; from: number; to: number };
 function SensorScreen({
   sensorKey,
   data,
@@ -516,7 +529,7 @@ function SensorScreen({
   preview: boolean;
   navigate: (p: Page) => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t, lang, locale } = useI18n();
   const s = sensors[sensorKey];
   const set = s.set as AssetSet;
   const value = data[sensorKey];
@@ -531,7 +544,19 @@ function SensorScreen({
   const [low, setLow] = useState(String(saved.min));
   const [high, setHigh] = useState(String(saved.max));
   const [enabled, setEnabled] = useState(saved.enabled);
-  const [range, setRange] = useState(1);
+  const [range, setRange] = useState<TrendRange>({ kind: '24h' });
+  const [editingCustom, setEditingCustom] = useState(false);
+  const [draft, setDraft] = useState(() => {
+    const now = Date.now();
+    const end = bangkokParts(now);
+    return {
+      fromDate: bangkokParts(now - 2 * DAY).date,
+      fromTime: '00:00',
+      toDate: end.date,
+      toTime: end.time,
+    };
+  });
+  const [rangeError, setRangeError] = useState('');
   const [error, setError] = useState('');
   useEffect(() => {
     const next = readSaved(storageKey, { min: s.min as number, max: s.max as number, enabled: true });
@@ -542,41 +567,37 @@ function SensorScreen({
     setError('');
   }, [storageKey, s.min, s.max]);
   const field = sensorKey === 'temperature' ? 'tempValue' : sensorKey === 'ec' ? 'ecValue' : 'phValue';
-  // Readings for this device inside the selected range, oldest first. Allow a minute of
-  // clock difference so a browser clock behind the server does not hide the newest reading.
+  // The plotted view. Presets end now and move forward as new readings arrive.
+  const view = useMemo(() => {
+    if (range.kind === 'custom') return { from: range.from, to: range.to };
+    const to = Date.now();
+    return { from: to - PRESET_SPANS[range.kind], to };
+  }, [range, data.history]);
+  const span = view.to - view.from;
+  // Readings for this device inside the view, oldest first. Allow a minute of clock
+  // difference so a browser clock behind the server does not hide the newest reading.
   const readings = useMemo(() => {
     if (preview) return [];
-    const now = Date.now();
     return data.history
       .filter(r => {
-        const age = now - Date.parse(r.timestamp);
+        const ms = Date.parse(r.timestamp);
         // Paired IDs may be typed in lower case; the board reports upper case.
         return (
-          r.deviceId.toUpperCase() === deviceId.toUpperCase() && age >= -60000 && age <= range * 86400000
+          r.deviceId.toUpperCase() === deviceId.toUpperCase() && ms >= view.from && ms <= view.to + 60000
         );
       })
       .map(r => ({ ms: Date.parse(r.timestamp), value: r[field] }))
       .sort((a, b) => a.ms - b.ms);
-  }, [preview, range, data.history, deviceId, field]);
-  const plot = useMemo(() => {
-    if (preview)
-      return Array.from({ length: range === 1 ? 7 : range }, (_, i) => ({
-        time: range === 1 ? `${String(6 + i * 3).padStart(2, '0')}:00` : t('{day} ต.ค.', { day: i + 1 }),
-        value: s.series[i % s.series.length],
-      }));
-    const label = (ms: number) =>
-      new Date(ms).toLocaleString(locale, {
-        timeZone: 'Asia/Bangkok',
-        day: range > 1 ? 'numeric' : undefined,
-        month: range > 1 ? 'short' : undefined,
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    if (readings.length <= MAX_PLOT_POINTS) return readings.map(r => ({ time: label(r.ms), value: r.value }));
+  }, [preview, view, data.history, deviceId, field]);
+  // Mock-up: without real readings in the view, the chart shows labelled sample data.
+  const isSample = !readings.length;
+  const points = useMemo(() => {
+    if (isSample) return sampleSeries(sensorKey, view.from, view.to);
+    if (readings.length <= MAX_PLOT_POINTS) return readings;
     // Thousands of SVG points make every update slow and jumpy. Average into fixed time
     // slots (anchored to the epoch, so earlier slots never shift); a new reading only
     // updates or adds the newest slot.
-    const slotMs = (range * 86400000) / MAX_PLOT_POINTS;
+    const slotMs = span / MAX_PLOT_POINTS;
     const slots = new Map<number, { ms: number; sum: number; count: number }>();
     for (const r of readings) {
       const key = Math.floor(r.ms / slotMs);
@@ -587,17 +608,61 @@ function SensorScreen({
         slot.ms = r.ms;
       } else slots.set(key, { ms: r.ms, sum: r.value, count: 1 });
     }
-    return Array.from(slots.values(), slot => ({ time: label(slot.ms), value: slot.sum / slot.count }));
-  }, [preview, range, readings, s.series, t, locale]);
-  const stats = preview
-    ? [s.low, s.avg, s.high]
-    : readings.length
-      ? [
-          readings.reduce((m, r) => Math.min(m, r.value), Infinity),
-          readings.reduce((a, r) => a + r.value, 0) / readings.length,
-          readings.reduce((m, r) => Math.max(m, r.value), -Infinity),
-        ]
-      : [null, null, null];
+    return Array.from(slots.values(), slot => ({ ms: slot.ms, value: slot.sum / slot.count }));
+  }, [isSample, sensorKey, view, readings, span]);
+  const plot = useMemo(() => {
+    const label = (ms: number) =>
+      new Date(ms).toLocaleString(locale, {
+        timeZone: 'Asia/Bangkok',
+        day: span > DAY ? 'numeric' : undefined,
+        month: span > DAY ? 'short' : undefined,
+        hour: span <= 14 * DAY ? '2-digit' : undefined,
+        minute: span <= 14 * DAY ? '2-digit' : undefined,
+      });
+    return points.map(p => ({ time: label(p.ms), value: p.value }));
+  }, [points, span, locale]);
+  const stats = points.length
+    ? [
+        points.reduce((m, p) => Math.min(m, p.value), Infinity),
+        points.reduce((a, p) => a + p.value, 0) / points.length,
+        points.reduce((m, p) => Math.max(m, p.value), -Infinity),
+      ]
+    : [null, null, null];
+  const formatMoment = (ms: number) =>
+    new Date(ms).toLocaleString(locale, {
+      timeZone: 'Asia/Bangkok',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  const rangeLabel =
+    range.kind === 'custom'
+      ? `${formatMoment(range.from)} – ${formatMoment(range.to)}`
+      : range.kind === '24h'
+        ? t('24 ชั่วโมงย้อนหลัง')
+        : t('{n} วันย้อนหลัง', { n: range.kind === '7d' ? 7 : 30 });
+  const step = stepFor(span);
+  const resolution = !isSample
+    ? t('ค่าที่วัดได้จากบอร์ด')
+    : step === HOUR
+      ? t('รายชั่วโมง')
+      : step === DAY
+        ? t('ค่าเฉลี่ยรายวัน')
+        : t('ค่าเฉลี่ยทุก 6 ชั่วโมง');
+  const applyCustom = () => {
+    const from = parseBangkok(draft.fromDate, draft.fromTime);
+    const to = parseBangkok(draft.toDate, draft.toTime);
+    if (!draft.fromDate || !draft.toDate || Number.isNaN(from) || Number.isNaN(to))
+      return setRangeError(t('กรุณาเลือกวันและเวลาเริ่มต้นกับสิ้นสุด'));
+    if (from >= to) return setRangeError(t('เวลาเริ่มต้นต้องมาก่อนเวลาสิ้นสุด'));
+    if (to > Date.now() + 60000) return setRangeError(t('เวลาสิ้นสุดต้องไม่เกินเวลาปัจจุบัน'));
+    if (to - from > MAX_CUSTOM_SPAN) return setRangeError(t('เลือกช่วงได้ไม่เกิน 90 วัน'));
+    setRangeError('');
+    setRange({ kind: 'custom', from, to });
+  };
+  const pickerLocale = lang === 'en' ? 'EN' : 'TH';
+  const showCustom = editingCustom || range.kind === 'custom';
   return (
     <>
       <div className="wf-breadcrumb">
@@ -608,14 +673,77 @@ function SensorScreen({
           <h1>{t(s.title)}</h1>
           <p>{t(s.description)}</p>
         </div>
-        <div className="wf-range-tabs">
-          {[1, 7, 30].map(n => (
-            <button key={n} className={range === n ? 'active' : ''} onClick={() => setRange(n)}>
-              {n === 1 ? t('24 ชม.') : t('{n} วัน', { n })}
+        <div className="wf-range-tabs" role="group" aria-label={t('ช่วงเวลาของกราฟ')}>
+          {(['24h', '7d', '30d'] as const).map(k => (
+            <button
+              key={k}
+              className={!showCustom && range.kind === k ? 'active' : ''}
+              aria-pressed={!showCustom && range.kind === k}
+              onClick={() => {
+                setEditingCustom(false);
+                setRangeError('');
+                setRange({ kind: k });
+              }}
+            >
+              {k === '24h' ? t('24 ชม.') : t('{n} วัน', { n: k === '7d' ? 7 : 30 })}
             </button>
           ))}
+          <button
+            className={showCustom ? 'active' : ''}
+            aria-pressed={showCustom}
+            aria-expanded={showCustom}
+            onClick={() => setEditingCustom(true)}
+          >
+            <CalendarDays size={14} />
+            {t('กำหนดเอง')}
+          </button>
         </div>
       </div>
+      {showCustom && (
+        <Panel className="wf-custom-range">
+          <div className="wf-custom-range-fields">
+            <div className="wf-field">
+              <label>{t('เริ่มต้น')}</label>
+              <div className="wf-custom-range-pair">
+                <MinimalDatePicker
+                  value={draft.fromDate}
+                  onChange={v => setDraft(d => ({ ...d, fromDate: v }))}
+                  ariaLabel={t('วันที่เริ่มต้น')}
+                  locale={pickerLocale}
+                />
+                <MinimalTimePicker
+                  value={draft.fromTime}
+                  onChange={v => setDraft(d => ({ ...d, fromTime: v }))}
+                  ariaLabel={t('เวลาเริ่มต้น')}
+                  locale={pickerLocale}
+                />
+              </div>
+            </div>
+            <span className="wf-custom-range-arrow" aria-hidden="true">
+              →
+            </span>
+            <div className="wf-field">
+              <label>{t('สิ้นสุด')}</label>
+              <div className="wf-custom-range-pair">
+                <MinimalDatePicker
+                  value={draft.toDate}
+                  onChange={v => setDraft(d => ({ ...d, toDate: v }))}
+                  ariaLabel={t('วันที่สิ้นสุด')}
+                  locale={pickerLocale}
+                />
+                <MinimalTimePicker
+                  value={draft.toTime}
+                  onChange={v => setDraft(d => ({ ...d, toTime: v }))}
+                  ariaLabel={t('เวลาสิ้นสุด')}
+                  locale={pickerLocale}
+                />
+              </div>
+            </div>
+            <Action onClick={applyCustom}>{t('แสดงกราฟ')}</Action>
+          </div>
+          {rangeError && <Notice danger>{rangeError}</Notice>}
+        </Panel>
+      )}
       <div className="wf-sensor-layout">
         <Panel className="wf-current">
           <Heading
@@ -665,17 +793,14 @@ function SensorScreen({
         </Panel>
         <Panel className="wf-trend">
           <Heading
-            title={t('แนวโน้ม{name}', { name: sensorKey === 'temperature' ? 'อุณหภูมิ' : `ค่า ${s.nav}` })}
-            description={`${range === 1 ? t('24 ชั่วโมงล่าสุด • ทุก 3 ชั่วโมง') : t('{range} วันล่าสุด', { range })}`}
+            title={t('แนวโน้ม{name} ({range})', {
+              name: sensorKey === 'temperature' ? 'อุณหภูมิ' : `ค่า ${s.nav}`,
+              range: rangeLabel,
+            })}
+            description={isSample ? `${resolution} • ${t('ข้อมูลจำลอง')}` : resolution}
             icon="imgIcon"
             set={set}
-            right={
-              !preview && !data.connected ? (
-                <Pill tone="neutral">{t('ออฟไลน์')}</Pill>
-              ) : (
-                <small style={{ color: s.color }}>{t('━ ค่าที่วัดได้　▪ ช่วงเหมาะสม')}</small>
-              )
-            }
+            right={<small style={{ color: s.color }}>{t('━ ค่าที่วัดได้　▪ ช่วงเหมาะสม')}</small>}
           />
           <div className="wf-trend-chart">
             {plot.length ? (
@@ -725,91 +850,9 @@ function SensorScreen({
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="wf-empty">
-                {!preview && !data.connected
-                  ? t('บอร์ดไม่ได้เชื่อมต่อ • กราฟจะแสดงเมื่อบอร์ดส่งข้อมูล')
-                  : t('ยังไม่มีข้อมูลเซนเซอร์ในช่วงเวลานี้')}
-              </div>
+              <div className="wf-empty">{t('ยังไม่มีข้อมูลเซนเซอร์ในช่วงเวลานี้')}</div>
             )}
           </div>
-        </Panel>
-        <Panel className="wf-sensor-device">
-          <Heading
-            title={t('เซนเซอร์ที่ใช้งาน')}
-            icon="imgIcon1"
-            set={set}
-            right={
-              <Pill tone={data.connected ? 'good' : 'neutral'}>
-                {data.connected ? t('เชื่อมต่อแล้ว') : t('ออฟไลน์')}
-              </Pill>
-            }
-          />
-          <div className="wf-device-body">
-            <Asset set={set} name="imgPhoto" alt={t('เซนเซอร์ {sensor}', { sensor: s.sensor })} />
-            <div>
-              <h3>{s.sensor}</h3>
-              <p>
-                {sensorKey === 'temperature'
-                  ? t('เซนเซอร์วัดอุณหภูมิแบบกันน้ำ')
-                  : sensorKey === 'ec'
-                    ? t('Conductivity probe พร้อมบอร์ดแปลงสัญญาณ')
-                    : t('Analog pH sensor พร้อมหัววัดแบบแก้ว')}
-              </p>
-              <span>
-                {t('โปรโตคอล')} <b>{sensorKey === 'temperature' ? '1-Wire' : 'Analog'}</b>
-              </span>
-              <span>
-                {sensorKey === 'temperature' ? t('ความแม่นยำ') : t('ช่วงวัด')}{' '}
-                <b>
-                  {sensorKey === 'temperature'
-                    ? '±0.5 °C'
-                    : sensorKey === 'ph'
-                      ? 'pH 0–14'
-                      : t('ชดเชยอุณหภูมิ')}
-                </b>
-              </span>
-              <span>
-                {t('สอบเทียบล่าสุด')} <b>{preview ? t('12 ต.ค. 2569') : '—'}</b>
-              </span>
-            </div>
-          </div>
-        </Panel>
-        <Panel className="wf-water-quality">
-          <Heading
-            title={t('สถานะคุณภาพน้ำ')}
-            description={preview ? t('ข้อมูลตัวอย่างสำหรับต้นแบบ') : t('ข้อมูลจากเซนเซอร์ของคุณ')}
-            icon={sensorKey === 'ec' ? 'imgIcon3' : 'imgIcon2'}
-            set={set}
-          />
-          <div className="wf-stat-grid">
-            <div>
-              <small>{t('ค่าปัจจุบัน')}</small>
-              <b>
-                {formatValue(sensorKey, value)} {s.unit}
-              </b>
-            </div>
-            <div>
-              <small>{t('บันทึกล่าสุด')}</small>
-              <b>{data.updated}</b>
-            </div>
-            <div>
-              <small>{t('การเชื่อมต่อ')}</small>
-              <b>{data.connected ? t('ESP32 ออนไลน์') : t('ออฟไลน์')}</b>
-            </div>
-          </div>
-          <Notice>
-            {probeDry
-              ? t('หัววัดไม่ได้จุ่มน้ำ ค่าจึงแสดงเป็น 0 จนกว่าจะจุ่มหัววัดลงน้ำ')
-              : value === null
-                ? t(
-                    !data.connected
-                      ? 'บอร์ดไม่ได้เชื่อมต่อ • ค่าจะแสดงเมื่อบอร์ดส่งข้อมูล'
-                      : 'กำลังรอข้อมูลจาก ESP32',
-                  )
-                : value >= saved.min && value <= saved.max
-                  ? t(s.insight)
-                  : t('ค่าอยู่นอกช่วงที่ตั้งไว้ กรุณาตรวจสอบคุณภาพน้ำ')}
-          </Notice>
         </Panel>
         <Panel className="wf-thresholds">
           <Heading
@@ -887,7 +930,6 @@ const previewDevices = [
     protocol: 'Wi-Fi',
     state: 'ออนไลน์',
     value: '—',
-    image: 'imgThumb',
   },
   {
     name: 'DS18B20',
@@ -896,7 +938,6 @@ const previewDevices = [
     protocol: '1-Wire',
     state: 'เชื่อมต่อแล้ว',
     value: '27.4 °C',
-    image: 'imgThumb1',
   },
   {
     name: 'NA521',
@@ -905,7 +946,6 @@ const previewDevices = [
     protocol: 'Analog',
     state: 'เชื่อมต่อแล้ว',
     value: '6.60',
-    image: 'imgThumb2',
   },
   {
     name: 'EC sensor',
@@ -914,7 +954,6 @@ const previewDevices = [
     protocol: 'Analog',
     state: 'เชื่อมต่อแล้ว',
     value: '1.18 mS/cm',
-    image: 'imgThumb3',
   },
   {
     name: 'Camera',
@@ -923,7 +962,6 @@ const previewDevices = [
     protocol: 'Wi-Fi',
     state: 'ออนไลน์',
     value: '1080p',
-    image: 'imgThumb4',
   },
   {
     name: 'ปั๊มน้ำ',
@@ -932,7 +970,6 @@ const previewDevices = [
     protocol: 'Relay',
     state: 'ทำงาน',
     value: 'เปิดอยู่',
-    image: 'imgThumb',
   },
   {
     name: 'ระบบเติมสารละลาย',
@@ -941,7 +978,6 @@ const previewDevices = [
     protocol: 'Relay',
     state: 'พร้อมทำงาน',
     value: 'รอคำสั่ง',
-    image: 'imgThumb',
   },
 ];
 function DevicesScreen({ preview, data }: { preview: boolean; data: FarmData }) {
@@ -982,7 +1018,6 @@ function DevicesScreen({ preview, data }: { preview: boolean; data: FarmData }) 
         protocol: 'Wi-Fi',
         state: isOnline(d) ? 'ออนไลน์' : 'ออฟไลน์',
         value: d.is_primary ? 'อุปกรณ์หลัก' : '—',
-        image: 'imgThumb',
       }));
   const online = preview ? 7 : devices.filter(isOnline).length;
   return (
@@ -1066,7 +1101,6 @@ function DevicesScreen({ preview, data }: { preview: boolean; data: FarmData }) 
                 >
                   <td>
                     <div className="wf-table-device">
-                      <Asset set="15:184" name={d.image} alt={d.name} />
                       <span>
                         <b>{t(d.name)}</b>
                         <small>{d.sub}</small>
@@ -1677,337 +1711,6 @@ function NotificationsScreen({
             ))}
           </Panel>
         </aside>
-      </div>
-    </>
-  );
-}
-function ReportsScreen({ preview, data }: { preview: boolean; data: FarmData }) {
-  const { t, lang, locale } = useI18n();
-  const now = bangkokNow();
-  const [month, setMonth] = useState(preview ? '2026-10' : now.date.slice(0, 7));
-  const [date, setDate] = useState(preview ? '2026-10-29' : now.date);
-  const [time, setTime] = useState(preview ? '14:00' : now.time);
-  const [weight, setWeight] = useState(preview ? '0.85' : '');
-  const [tank, setTank] = useState('ถัง A');
-  const [note, setNote] = useState(preview ? t('สีเขียวเข้ม ไม่พบตะไคร่') : '');
-  const [busy, setBusy] = useState(false);
-  const [rows, setRows] = useState<CropYieldEntry[]>([]);
-  const [error, setError] = useState('');
-  const [all, setAll] = useState(false);
-  const deviceId = getActiveDeviceIdValue();
-  useEffect(() => {
-    let active = true;
-    if (!preview)
-      loadMyCropYieldEntries(deviceId || undefined)
-        .then(r => {
-          if (active) setRows(r);
-        })
-        .catch(e => {
-          if (active) setError(e.message);
-        });
-    return () => {
-      active = false;
-    };
-  }, [preview, deviceId]);
-  const examples: CropYieldEntry[] = [0.85, 0.79, 0.81].map((kg, i) => ({
-    id: `sample-${i}`,
-    deviceId: 'preview',
-    date: `2026-10-${29 - i}`,
-    time: '14:00',
-    yield: kg * 1000,
-    ph: [6.6, 6.55, 6.7][i],
-    oxygen: 0,
-    ec: [1.18, 1.21, 1.16][i],
-    temp: [27.4, 26.9, 27.8][i],
-    note: '',
-    createdAt: '2026-10-29T07:00:00Z',
-  }));
-  const selectedRows = [...rows, ...(preview ? examples : [])]
-    .filter(r => r.date.startsWith(month))
-    .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-  const avg = (key: 'temp' | 'ec' | 'ph') =>
-    selectedRows.length ? selectedRows.reduce((a, r) => a + r[key], 0) / selectedRows.length : null;
-  const total = selectedRows.reduce((a, r) => a + r.yield / 1000, 0);
-  const monthName = new Date(`${month}-01T12:00:00+07:00`).toLocaleDateString(locale, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Asia/Bangkok',
-  });
-  const moveMonth = (dir: number) => {
-    const d = new Date(`${month}-01T12:00:00`);
-    d.setMonth(d.getMonth() + dir);
-    setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
-  };
-  const save = async (e: FormEvent) => {
-    e.preventDefault();
-    setError('');
-    if (!date || !time || !Number.isFinite(+weight) || +weight <= 0) {
-      setError(t('กรุณากรอกวันที่ เวลา และน้ำหนักมากกว่า 0'));
-      return;
-    }
-    if (!preview && (!deviceId || data.temperature === null || data.ec === null || data.ph === null)) {
-      setError(t('กรุณาเลือกอุปกรณ์และรอข้อมูลเซนเซอร์ก่อนบันทึก'));
-      return;
-    }
-    setBusy(true);
-    try {
-      const input = {
-        deviceId: preview ? 'preview' : deviceId,
-        date,
-        time,
-        yield: +weight * 1000,
-        ph: data.ph ?? 0,
-        ec: data.ec ?? 0,
-        temp: data.temperature ?? 0,
-        oxygen: 0,
-        note: `${tank}: ${note}`,
-      };
-      const row = preview
-        ? { ...input, id: crypto.randomUUID(), createdAt: new Date().toISOString() }
-        : await createMyCropYieldEntry(input);
-      setRows(r => [row, ...r]);
-      setMonth(date.slice(0, 7));
-      toast.success(t('บันทึกผลผลิตแล้ว'), { duration: 2000 });
-      setWeight('');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('บันทึกไม่สำเร็จ'));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const exportPdf = async () => {
-    setBusy(true);
-    try {
-      await downloadSimplePdf(
-        `wolffia-${month}.pdf`,
-        `WolffiaSmart Harvest Report\nMonth: ${month}\nTotal yield (kg): ${total.toFixed(2)}\n\nDate,Time,Yield (kg),Temperature (C),EC (mS/cm),pH\n${selectedRows.map(r => `${r.date},${r.time},${(r.yield / 1000).toFixed(2)},${r.temp},${r.ec},${r.ph}`).join('\n')}`,
-      );
-      toast.success(t('ส่งออกรายงานแล้ว'), { duration: 2000 });
-    } catch {
-      toast.error(t('ส่งออกรายงานไม่สำเร็จ'));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const barValues =
-    preview && month === '2026-10'
-      ? [12.4, 14.1, 15.8, 17.2, 18.6, 21.4 + rows.reduce((a, r) => a + r.yield / 1000, 0)]
-      : Array.from({ length: 6 }, (_, i) => {
-          const d = new Date(`${month}-01T12:00:00`);
-          d.setMonth(d.getMonth() - 5 + i);
-          const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-          return rows.filter(r => r.date.startsWith(prefix)).reduce((a, r) => a + r.yield / 1000, 0);
-        });
-  return (
-    <>
-      <div className="wf-page-heading">
-        <div>
-          <h1>{t('รายงานและการวิเคราะห์')}</h1>
-          <p>{t('บันทึกผลผลิต และดูภาพรวมคุณภาพน้ำรายเดือน')}</p>
-        </div>
-        <div className="wf-inline">
-          <MonthPicker value={month} onChange={setMonth} />
-          <Action onClick={exportPdf} disabled={busy}>
-            {t('ส่งออกรายงาน PDF')}
-          </Action>
-        </div>
-      </div>
-      <div className="wf-summary-grid">
-        {[
-          {
-            label: 'ผลผลิตรวม',
-            value:
-              preview && month === '2026-10'
-                ? (21.4 + rows.reduce((a, r) => a + r.yield / 1000, 0)).toFixed(1)
-                : total.toFixed(2),
-            unit: 'kg',
-            icon: 'imgIcon3',
-            sub: preview
-              ? t('◆ +15% จาก ก.ย.')
-              : t('{length} รายการในเดือนนี้', { length: selectedRows.length }),
-          },
-          ...keys.map((k, i) => ({
-            label: k === 'temperature' ? t('อุณหภูมิเฉลี่ย') : t('{nav} เฉลี่ย', { nav: sensors[k].nav }),
-            value:
-              preview && month === '2026-10'
-                ? ['27.3', '1.19', '6.62'][i]
-                : formatValue(k, avg(k === 'temperature' ? 'temp' : k)),
-            unit: sensors[k].unit,
-            icon: ['imgIcon5', 'imgIcon6', 'imgIcon7'][i],
-            sub: preview
-              ? t('ในเกณฑ์ {percent}% ของเวลา', { percent: [94, 97, 91][i] })
-              : t('เฉลี่ยจากข้อมูลที่บันทึก'),
-          })),
-        ].map(s => (
-          <Panel className="wf-summary" key={s.label}>
-            <span className="wf-icon-chip">
-              <Asset set="22:786" name={s.icon} />
-            </span>
-            <div>
-              <small>{t(s.label)}</small>
-              <b>
-                {s.value} <small>{s.unit}</small>
-              </b>
-              <small>{t(s.sub)}</small>
-            </div>
-          </Panel>
-        ))}
-      </div>
-      <div className="wf-reports-grid">
-        <div className="wf-form-stack">
-          <Panel className="wf-monthly">
-            <div>
-              <Heading
-                title={t('ผลผลิตรายเดือน')}
-                description={t('น้ำหนักไข่ผำที่เก็บเกี่ยว (kg) • 6 เดือนล่าสุด')}
-                icon="imgIcon8"
-                set="22:786"
-              />
-              <div className="wf-bars">
-                {barValues.map((v, i) => {
-                  const d = new Date(`${month}-01T12:00:00`);
-                  d.setMonth(d.getMonth() - 5 + i);
-                  return (
-                    <div key={i}>
-                      <b>{v.toFixed(1)}</b>
-                      <i style={{ height: `${Math.max(2, (v / Math.max(1, ...barValues)) * 100)}%` }} />
-                      <small>{d.toLocaleDateString(locale, { month: 'short' })}</small>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="wf-compliance">
-              <h3>{t('ค่าน้ำอยู่ในเกณฑ์')}</h3>
-              <small>{t('สัดส่วนเวลาทั้งเดือน')}</small>
-              {keys.map((k, i) => (
-                <div key={k}>
-                  <div className="wf-between">
-                    <b>{t(sensors[k].nav)}</b>
-                    <b>{preview ? `${[94, 97, 91][i]}%` : '—'}</b>
-                  </div>
-                  <div>
-                    <i
-                      style={{ width: preview ? `${[94, 97, 91][i]}%` : '0%', background: sensors[k].color }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Panel>
-          <Panel>
-            <Heading
-              title={t('บันทึกล่าสุด')}
-              description={t('ค่าน้ำถูกแนบอัตโนมัติในขณะบันทึก')}
-              icon="imgIcon9"
-              set="22:786"
-              right={
-                <button className="wf-text-link" onClick={() => setAll(v => !v)}>
-                  {all ? t('ย่อรายการ') : t('ดูทั้งหมด →')}
-                </button>
-              }
-            />
-            <div className="wf-table-scroll">
-              <table className="wf-table">
-                <thead>
-                  <tr>
-                    {['วันที่', 'ถัง', 'น้ำหนัก', 'ค่าน้ำขณะเก็บ', 'ผู้บันทึก'].map(l => (
-                      <th key={l}>{t(l)}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {selectedRows.slice(0, all ? undefined : 3).map(r => (
-                    <tr key={r.id}>
-                      <td>
-                        {new Date(`${r.date}T12:00:00+07:00`).toLocaleDateString(locale, {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                          timeZone: 'Asia/Bangkok',
-                        })}
-                      </td>
-                      <td>{r.note?.startsWith('ถัง B') ? t('ถัง B') : t('ถัง A')}</td>
-                      <td>
-                        <b>{(r.yield / 1000).toFixed(2)} kg</b>
-                      </td>
-                      <td>
-                        <div className="wf-water-chips">
-                          <span>{r.temp.toFixed(1)} °C</span>
-                          <span>{r.ec.toFixed(2)}</span>
-                          <span>pH {r.ph.toFixed(2)}</span>
-                        </div>
-                      </td>
-                      <td>{preview ? t('สมชาย') : t('ฉัน')}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {!selectedRows.length && <div className="wf-empty">{t('ยังไม่มีบันทึกในเดือนนี้')}</div>}
-            </div>
-          </Panel>
-        </div>
-        <Panel className="wf-record">
-          <form className="wf-form-stack" onSubmit={save}>
-            <Heading
-              title={t('บันทึกผลผลิต')}
-              description={t('บันทึกหลังเก็บเกี่ยวในแต่ละวัน')}
-              icon="imgIcon10"
-              set="22:786"
-            />
-            <div className="wf-two-col">
-              <div className="wf-field">
-                <label>{t('วันที่เก็บเกี่ยว')}</label>
-                <MinimalDatePicker
-                  value={date}
-                  onChange={setDate}
-                  ariaLabel={t('วันที่เก็บเกี่ยว')}
-                  locale={lang === 'en' ? 'EN' : 'TH'}
-                />
-              </div>
-              <div className="wf-field">
-                <label>{t('เวลาเก็บเกี่ยว')}</label>
-                <MinimalTimePicker
-                  value={time}
-                  onChange={setTime}
-                  ariaLabel={t('เวลาเก็บเกี่ยว')}
-                  locale={lang === 'en' ? 'EN' : 'TH'}
-                />
-              </div>
-            </div>
-            <div className="wf-two-col">
-              <Field
-                label={t('น้ำหนักที่เก็บได้ (kg)')}
-                type="number"
-                min="0.001"
-                step="0.001"
-                value={weight}
-                onChange={e => setWeight(e.target.value)}
-                required
-              />
-              <label className="wf-field">
-                {t('ถังเพาะเลี้ยง')}
-                <select value={tank} onChange={e => setTank(e.target.value)}>
-                  <option value="ถัง A">{t('ถัง A')}</option>
-                  <option value="ถัง B">{t('ถัง B')}</option>
-                </select>
-              </label>
-            </div>
-            <Field label={t('หมายเหตุ')} value={note} onChange={e => setNote(e.target.value)} />
-            <div className="wf-snapshot">
-              <small>{t('ค่าน้ำที่แนบอัตโนมัติ ({updated})', { updated: data.updated })}</small>
-              <div className="wf-water-chips">
-                <span>{formatValue('temperature', data.temperature)} °C</span>
-                <span>EC {formatValue('ec', data.ec)}</span>
-                <span>pH {formatValue('ph', data.ph)}</span>
-              </div>
-            </div>
-            {error && <Notice danger>{error}</Notice>}
-            <Action type="submit" className="wf-full" disabled={busy}>
-              {busy ? t('กำลังบันทึก…') : t('บันทึกผลผลิต')}
-            </Action>
-          </form>
-        </Panel>
       </div>
     </>
   );

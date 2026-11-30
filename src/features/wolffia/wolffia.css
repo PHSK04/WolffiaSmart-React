@@ -843,7 +843,7 @@
   gap: 4px;
 }
 .wf-nav nav button {
-  padding: 9px 20px;
+  padding: 9px 16px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -1891,37 +1891,6 @@
   color: #5f6b5b;
   font-size: 14px;
 }
-.wf-preview-tools {
-  position: fixed;
-  bottom: 12px;
-  right: 12px;
-  z-index: 45;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #fffffff0;
-  padding: 8px 10px;
-  border: 1px solid #e2e8dc;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px #13230f12;
-  font-family: 'IBM Plex Sans Thai', sans-serif;
-  color: #1f3b14;
-  font-size: 12px;
-  max-width: calc(100vw - 24px);
-}
-.wf-preview-tools select {
-  max-width: 220px;
-  background: white;
-  padding: 5px;
-  border: 1px solid #e2e8dc;
-  border-radius: 6px;
-  color: #13230f;
-}
-.wf-preview-tools button {
-  padding: 4px 8px;
-  background: #eef8d8;
-  border-radius: 6px;
-}
 @media (min-width: 1440px) {
   .wf-dashboard {
   }
@@ -1936,12 +1905,17 @@
     padding-left: clamp(40px, 5vw, 140px);
   }
 }
+@media (max-width: 1300px) {
+  .wf-search {
+    width: 150px;
+  }
+}
 @media (max-width: 1250px) {
   .wf-nav nav button {
-    padding: 9px 14px;
+    padding: 9px 10px;
   }
   .wf-search {
-    width: 140px;
+    width: 110px;
   }
   .wf-overview-grid {
   }
@@ -2409,16 +2383,6 @@
   .wf-modal > .wf-two-col .wolffia .wf-button {
     padding: 10px 12px;
     font-size: 12px;
-  }
-  .wf-preview-tools {
-    font-size: 10px;
-    bottom: 6px;
-    right: 6px;
-    padding: 5px 6px;
-  }
-  .wf-preview-tools select {
-    max-width: 170px;
-    font-size: 11px;
   }
   .wf-demo-label {
     bottom: 46px;

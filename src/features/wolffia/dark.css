@@ -76,3 +76,7 @@
 .dark .wf-switch[data-state='checked'] > span {
   background: #13230f;
 }
+/* Keep the harvest entry card's lime outline, which the generic panel border would grey out. */
+.dark .wolffia .wf-harvest-entry {
+  border-color: #c5ee5f66;
+}

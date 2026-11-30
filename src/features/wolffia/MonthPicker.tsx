@@ -1,12 +1,23 @@
 import { useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { bangkokNow } from './model';
 import { useI18n } from '@/i18n/I18nProvider';
 
 const monthNames = (locale: string) =>
   Array.from({ length: 12 }, (_, i) => new Date(2026, i, 1).toLocaleDateString(locale, { month: 'long' }));
-export function MonthPicker({ value, onChange }: { value: string; onChange: (month: string) => void }) {
+/** `stepper` adds previous/next month arrows; `select` is a single dropdown-style field. */
+export function MonthPicker({
+  value,
+  onChange,
+  variant = 'stepper',
+  label,
+}: {
+  value: string;
+  onChange: (month: string) => void;
+  variant?: 'stepper' | 'select';
+  label?: string;
+}) {
   const { t, lang, locale } = useI18n();
   const months = monthNames(locale);
   /** Thai shows the Buddhist era (พ.ศ.), English the Gregorian year. */
@@ -24,10 +35,12 @@ export function MonthPicker({ value, onChange }: { value: string; onChange: (mon
     onChange(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
   };
   return (
-    <div className="wf-month">
-      <button type="button" aria-label={t('เดือนก่อนหน้า')} onClick={() => move(-1)}>
-        <ChevronLeft size={18} />
-      </button>
+    <div className={`wf-month ${variant}`}>
+      {variant === 'stepper' && (
+        <button type="button" aria-label={t('เดือนก่อนหน้า')} onClick={() => move(-1)}>
+          <ChevronLeft size={18} />
+        </button>
+      )}
       <Popover.Root
         open={open}
         onOpenChange={v => {
@@ -36,11 +49,12 @@ export function MonthPicker({ value, onChange }: { value: string; onChange: (mon
         }}
       >
         <Popover.Trigger asChild>
-          <button className="wf-month-trigger" aria-label={t('เลือกเดือนรายงาน')}>
+          <button type="button" className="wf-month-trigger" aria-label={label || t('เลือกเดือนรายงาน')}>
             <CalendarDays size={19} />
             <span>
               {months[selectedMonth]} {yearLabel(selectedYear)}
             </span>
+            {variant === 'select' && <ChevronDown size={18} className="wf-month-caret" />}
           </button>
         </Popover.Trigger>
         <Popover.Portal>
@@ -49,7 +63,7 @@ export function MonthPicker({ value, onChange }: { value: string; onChange: (mon
             sideOffset={10}
             align="center"
             collisionPadding={12}
-            aria-label={t('เลือกเดือนรายงาน')}
+            aria-label={label || t('เลือกเดือนรายงาน')}
             onOpenAutoFocus={e => {
               e.preventDefault();
               requestAnimationFrame(() =>
@@ -121,9 +135,11 @@ export function MonthPicker({ value, onChange }: { value: string; onChange: (mon
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
-      <button type="button" aria-label={t('เดือนถัดไป')} onClick={() => move(1)}>
-        <ChevronRight size={18} />
-      </button>
+      {variant === 'stepper' && (
+        <button type="button" aria-label={t('เดือนถัดไป')} onClick={() => move(1)}>
+          <ChevronRight size={18} />
+        </button>
+      )}
     </div>
   );
 }

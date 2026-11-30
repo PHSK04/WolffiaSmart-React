@@ -319,19 +319,6 @@
 .dark .wf-modal > p {
   color: hsl(105 8% 62%);
 }
-.dark .wf-preview-tools {
-  background: hsl(0 0% 13% / 0.941);
-  border: 1px solid hsl(90 18% 30%);
-  color: hsl(103 35% 82%);
-}
-.dark .wf-preview-tools select {
-  background: hsl(0 0% 13%);
-  border: 1px solid hsl(90 18% 30%);
-  color: hsl(108 35% 87%);
-}
-.dark .wf-preview-tools button {
-  background: hsl(79 30% 19%);
-}
 @media (max-width: 760px) {
   .dark .wf-compliance {
     border-top: 1px solid hsl(90 18% 30%);
@@ -427,4 +414,173 @@
 }
 .dark .wf-theme-toggle {
   background: hsl(0 0% 13%);
+}
+/* from harvest.css */
+.dark .wolffia .wf-harvest-chip {
+  background: hsl(104 30% 19%);
+  color: hsl(123 35% 67%);
+}
+.dark .wolffia .wf-harvest-more {
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-harvest-more:hover {
+  background: hsl(87 16% 17%);
+}
+.dark .wolffia .wf-harvest-label {
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-harvest-date > button {
+  border-color: hsl(90 18% 30%);
+  background: hsl(0 0% 13%);
+}
+.dark .wolffia .wf-harvest-date > button svg {
+  color: hsl(123 35% 67%);
+}
+.dark .wolffia .wf-harvest-weight span {
+  background: hsl(86 16% 17%);
+  border-left: 1px solid hsl(90 18% 30%);
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-harvest-note {
+  border: 1px solid hsl(90 18% 30%);
+  background: hsl(0 0% 13%);
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-harvest-upload {
+  border-left: 1px solid hsl(90 18% 30%);
+}
+.dark .wolffia .wf-harvest-drop {
+  border: 1.5px dashed hsl(90 18% 37%);
+  background: hsl(84 16% 16%);
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia button.wf-harvest-drop:hover {
+  background: hsl(84 30% 18%);
+}
+.dark .wolffia .wf-harvest-drop svg {
+  color: hsl(123 35% 67%);
+}
+.dark .wolffia .wf-harvest-drop.has-photo button {
+  background: hsl(356 30% 16%);
+}
+.dark .wolffia .wf-month.select .wf-month-trigger > svg:first-child {
+  color: hsl(105 8% 62%);
+}
+.dark .wolffia .wf-month.select .wf-month-caret {
+  color: hsl(105 8% 62%);
+}
+.dark .wolffia .wf-harvest-stats {
+  background: hsl(84 30% 18%);
+}
+.dark .wolffia .wf-harvest-stats > div + div {
+  border-left: 1px solid hsl(91 18% 35%);
+}
+.dark .wolffia .wf-harvest-stats svg {
+  color: hsl(123 35% 67%);
+}
+.dark .wolffia .wf-harvest-stats b small {
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-harvest-table th {
+  background: hsl(104 30% 19%);
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-harvest-table td {
+  border-bottom: 1px solid hsl(90 18% 30%);
+}
+.dark .wolffia .wf-harvest-options legend {
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-harvest-options.format {
+  border-top: 1px solid hsl(90 18% 30%);
+}
+.dark .wolffia .wf-harvest-radio {
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-harvest-range > span {
+  color: hsl(105 8% 62%);
+}
+/* from reports.css */
+.dark .wolffia .wf-report-heading h3 span {
+  color: hsl(105 8% 62%);
+}
+.dark .wolffia .wf-report-chip {
+  background: hsl(104 30% 19%);
+  color: hsl(123 35% 67%);
+}
+.dark .wolffia .wf-report-filters button {
+  border: 1px solid hsl(90 18% 30%);
+  background: hsl(0 0% 13%);
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-report-filters button b {
+  background: hsl(104 30% 19%);
+  color: hsl(123 35% 67%);
+}
+.dark .wolffia .wf-report-filters button.active b {
+  color: hsl(103 35% 82%);
+}
+.dark .wolffia .wf-report-alert-list li {
+  background: hsl(84 30% 18%);
+}
+.dark .wolffia .wf-report-alert-list li.critical {
+  background: hsl(356 30% 16%);
+}
+.dark .wolffia .wf-report-alert-list li.warning {
+  background: hsl(40 30% 18%);
+}
+.dark .wolffia .wf-report-alert-icon {
+  background: hsl(0 0% 13% / 0.702);
+  color: hsl(123 35% 67%);
+}
+.dark .wolffia .warning .wf-report-alert-icon {
+  color: hsl(38 35% 59%);
+}
+.dark .wolffia .wf-report-alert-list b {
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-report-alert-list small {
+  color: hsl(103 11% 68%);
+}
+.dark .wolffia .wf-report-alert-list time {
+  color: hsl(103 11% 68%);
+}
+.dark .wolffia .wf-report-total {
+  background: hsl(104 30% 19%);
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-report-rules li {
+  background: hsl(84 30% 18%);
+}
+.dark .wolffia .wf-report-average {
+  border: 1px solid hsl(90 18% 30%);
+  background: hsl(0 0% 13%);
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-report-average.active {
+  background: hsl(76 30% 18%);
+}
+.dark .wolffia .wf-report-average > span {
+  background: hsl(27 30% 17%);
+}
+.dark .wolffia .wf-report-average.ec > span {
+  background: hsl(49 30% 19%);
+}
+.dark .wolffia .wf-report-average.ph > span {
+  background: hsl(185 30% 18%);
+}
+.dark .wolffia .wf-report-average b small {
+  color: hsl(108 35% 87%);
+}
+.dark .wolffia .wf-report-legend button.active {
+  background: hsl(86 16% 17%);
+}
+.dark .wolffia .wf-report-legend i:after {
+  background: hsl(0 0% 13%);
+}
+.dark .wolffia .wf-report-stats li + li {
+  border-top: 1px solid hsl(90 18% 30%);
+}
+.dark .wolffia .wf-report-stats li > span {
+  border-left: 1px solid hsl(90 18% 30%);
 }

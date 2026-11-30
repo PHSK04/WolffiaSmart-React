@@ -5,7 +5,7 @@ React + TypeScript implementation of the active flows in [the supplied Figma fil
 Run `npm run dev:web -- --port 3011` and open:
 
 - `/`: the new login and authenticated application.
-- `/?preview=1#overview`: interactive sample data with a screen selector. No hardware commands or account writes occur in this mode.
+- `/?preview=1#overview`: interactive sample data; change screens with the menu or the `#page` hash. No hardware commands or account writes occur in this mode.
 - `/?legacy=1`: the existing GreenCrop application, retained for access to features outside this Figma file.
 
 ## Design coverage
@@ -16,11 +16,12 @@ Run `npm run dev:web -- --port 3011` and open:
 | 19:496, 38:1167, 38:1380, 38:1553, 38:1753 | Registration, duplicate email, email verification, farm setup, welcome |
 | 19:570, 20:494, 20:567, 20:648             | Recovery email, OTP, new password, success                             |
 | 11:3                                       | Camera illustration, sensor cards, control panel                       |
-| 14:48, 14:253, 14:458                      | Temperature, EC, pH; ranges, charts, thresholds                        |
+| 14:48, 14:253, 14:458                      | Temperature, EC, pH: 24 h/7 d/30 d or custom chart period, thresholds  |
 | 15:184                                     | Devices, refresh, device details; existing pairing API                 |
 | 21:628                                     | Profile, image selection, password recovery, login history, logout     |
 | 21:869, 76:1606, 76:1796, 76:1986, 76:2176 | Notifications and all category/unread filters                          |
-| 22:786                                     | Monthly reports, history, harvest entry, PDF export                    |
+| 22:786 (redesigned)                        | Reports and analysis: alerts, monthly averages, daily trend, PDF       |
+| P4 · ผลผลิต                                | Harvest entry, monthly summary, history, CSV/PDF download              |
 | 20:685, 20:719                             | Network error and idle session dialog                                  |
 | 71:1660, 71:1679                           | Dosing and logout confirmation dialogs                                 |
 | 71:1578–71:1647                            | Success toasts after corresponding actions                             |
@@ -35,8 +36,8 @@ Frames in the Figma section labelled “งานเดิม (ก่อนป�
 - Password recovery preserves the server's signed email-link flow (`#reset_token=…`). The token is removed from the address bar and kept in React memory. The OTP flow from Figma is available in preview; this change does not add email delivery or a production OTP-verification backend. Production registration uses the existing registration endpoint.
 - Camera imagery is the exported Figma illustration and is labelled as an illustration in live mode. A camera-stream endpoint is not present in the existing API. Sample water levels and fixed farm counts appear only in preview; live mode shows unavailable values as `—`.
 - Local notification preferences, thresholds, phone number, and farm setup use account-scoped browser storage. They do not reconfigure ESP32 firmware or send push notifications.
-- Harvest weight is entered/displayed in kilograms and converted to the existing service's grams. Live saves attach actual telemetry and require a paired device. PDF export reuses the project's PDF utility.
-- All raster/SVG assets are local Figma exports under `assets/`, referenced from `designAssets.ts`; no expiring asset URLs are used at runtime. SVG dimensions are retained. Charts use the exact exported illustration for the default 24h preview and Recharts for live data/other ranges.
+- Mock-up stage: the harvest and reports pages use repeatable sample data from `sampleData.ts` and are labelled ข้อมูลจำลอง; harvest saves stay in the page and are not sent to the API. Sensor trend charts plot the board's readings and fall back to labelled sample data when the chosen period has none. PDF export reuses the project's PDF utility (Latin text only, so PDFs are in English).
+- All raster/SVG assets are local Figma exports under `assets/`, referenced from `designAssets.ts`; no expiring asset URLs are used at runtime. SVG dimensions are retained. Charts use Recharts. The harvest photo is cropped from the P4 design screenshot because the Figma file was not accessible.
 
 ## Verification
 

@@ -1,0 +1,427 @@
+/* Reports page (รายงานและการวิเคราะห์). Dark colours are generated into dark.generated.css (npm run theme:dark). */
+.wolffia .wf-report-top,
+.wolffia .wf-report-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: 20px;
+  align-items: stretch;
+}
+.wolffia .wf-report-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.wolffia .wf-report-alerts,
+.wolffia .wf-report-summary,
+.wolffia .wf-report-rules,
+.wolffia .wf-report-trend,
+.wolffia .wf-report-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.wolffia .wf-report-side > .wf-panel {
+  flex: 1;
+}
+.wolffia .wf-report-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.wolffia .wf-report-heading h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.wolffia .wf-report-heading h3 span {
+  font-weight: 500;
+  color: #5f6b5b;
+}
+.wolffia .wf-report-chip {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #e4f4de;
+  color: #2e7d32;
+}
+
+/* Alert list with severity tints and filters. */
+.wolffia .wf-report-alerts-head,
+.wolffia .wf-report-trend-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.wolffia .wf-report-filters {
+  display: flex;
+  gap: 8px;
+}
+.wolffia .wf-report-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid #e2e8dc;
+  border-radius: 999px;
+  background: white;
+  color: #13230f;
+  font-size: 13px;
+  font-weight: 500;
+}
+.wolffia .wf-report-filters button b {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e4f4de;
+  color: #2e7d32;
+  font-size: 12px;
+  text-align: center;
+}
+.wolffia .wf-report-filters button.active {
+  border-color: #1f3b14;
+  background: #1f3b14;
+  color: white;
+}
+.wolffia .wf-report-filters button.active b {
+  background: #c5ee5f;
+  color: #1f3b14;
+}
+.wolffia .wf-report-alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wolffia .wf-report-alert-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 10px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #eef6e2;
+}
+.wolffia .wf-report-alert-list li.critical {
+  background: #fdeced;
+}
+.wolffia .wf-report-alert-list li.warning {
+  background: #fff3db;
+}
+.wolffia .wf-report-alert-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #ffffffb3;
+  color: #2e7d32;
+}
+.wolffia .critical .wf-report-alert-icon {
+  color: #d93f3f;
+}
+.wolffia .warning .wf-report-alert-icon {
+  color: #d98b00;
+}
+.wolffia .wf-report-alert-list li > div {
+  min-width: 0;
+}
+.wolffia .wf-report-alert-list b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #13230f;
+}
+.wolffia .wf-report-alert-list small {
+  display: block;
+  font-size: 12px;
+  color: #4d5a48;
+}
+.wolffia .wf-report-alert-list time {
+  font-size: 12px;
+  color: #4d5a48;
+  white-space: nowrap;
+}
+.wolffia .wf-report-unread {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5444b;
+}
+
+/* Monthly alert summary and the alert rules. */
+.wolffia .wf-report-summary ul,
+.wolffia .wf-report-rules ul,
+.wolffia .wf-report-stats ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wolffia .wf-report-summary li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 4px;
+  font-size: 14px;
+}
+.wolffia .wf-report-summary li i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2e7d32;
+}
+.wolffia .wf-report-summary li.critical i {
+  background: #e5444b;
+}
+.wolffia .wf-report-summary li.warning i {
+  background: #f5a524;
+}
+.wolffia .wf-report-summary li b {
+  font-size: 15px;
+}
+.wolffia .wf-report-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #e4f4de;
+  font-size: 16px;
+  font-weight: 700;
+  color: #13230f;
+}
+.wolffia .wf-report-rules p {
+  font-size: 13px;
+}
+.wolffia .wf-report-rules ul {
+  gap: 6px;
+}
+.wolffia .wf-report-rules li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #eef6e2;
+  font-size: 13px;
+}
+.wolffia .wf-report-rules li b {
+  min-width: 56px;
+}
+.wolffia .wf-report-rules li.temperature svg,
+.wolffia .wf-report-stats li.temperature svg {
+  color: #ff802b;
+}
+.wolffia .wf-report-rules li.ec svg,
+.wolffia .wf-report-stats li.ec svg {
+  color: #eab308;
+}
+.wolffia .wf-report-rules li.ph svg,
+.wolffia .wf-report-stats li.ph svg {
+  color: #21b5c5;
+}
+
+/* Monthly averages: heading beside three tiles; the selected tile is highlighted. */
+.wolffia .wf-report-averages {
+  display: grid;
+  grid-template-columns: minmax(220px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px 24px;
+}
+.wolffia .wf-report-averages > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.wolffia .wf-report-average {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid #e2e8dc;
+  border-radius: 16px;
+  background: white;
+  color: #13230f;
+  text-align: left;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.wolffia .wf-report-average:hover {
+  border-color: #c5ee5f;
+}
+.wolffia .wf-report-average.active {
+  border-color: #c5ee5f;
+  background: #f3fbdd;
+}
+.wolffia .wf-report-average > span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff0e4;
+  color: #ff802b;
+}
+.wolffia .wf-report-average.ec > span {
+  background: #fdf6d8;
+  color: #eab308;
+}
+.wolffia .wf-report-average.ph > span {
+  background: #e2f6f8;
+  color: #21b5c5;
+}
+.wolffia .wf-report-average > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wolffia .wf-report-average small {
+  font-size: 12px;
+}
+.wolffia .wf-report-average b {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.wolffia .wf-report-average b small {
+  font-size: 14px;
+  font-weight: 500;
+  color: #13230f;
+}
+
+/* Daily trend legend and chart. */
+.wolffia .wf-report-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.wolffia .wf-report-legend button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.wolffia .wf-report-legend button.active {
+  background: #f2f5ee;
+  opacity: 1;
+  font-weight: 600;
+}
+.wolffia .wf-report-legend i {
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  position: relative;
+}
+.wolffia .wf-report-legend i:after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: white;
+  box-sizing: border-box;
+}
+.wolffia .wf-report-chart-area {
+  height: 260px;
+  min-width: 0;
+}
+
+/* Monthly lowest/highest per sensor. */
+.wolffia .wf-report-stats li {
+  display: grid;
+  grid-template-columns: auto minmax(52px, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 12px 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.wolffia .wf-report-stats li + li {
+  border-top: 1px solid #e2e8dc;
+}
+.wolffia .wf-report-stats li > span {
+  display: flex;
+  flex-direction: column;
+  padding-left: 12px;
+  border-left: 1px solid #e2e8dc;
+  white-space: nowrap;
+}
+.wolffia .wf-report-stats li small {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+@media (max-width: 1100px) {
+  .wolffia .wf-report-top,
+  .wolffia .wf-report-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wolffia .wf-report-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wolffia .wf-report-averages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .wolffia .wf-report-side,
+  .wolffia .wf-report-averages > div:last-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wolffia .wf-report-alert-list li {
+    grid-template-columns: auto minmax(0, 1fr) 10px;
+    gap: 4px 12px;
+  }
+  .wolffia .wf-report-alert-list time {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .wolffia .wf-report-unread {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .wolffia .wf-report-filters {
+    width: 100%;
+  }
+  .wolffia .wf-report-filters button {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .wolffia .wf-report-chart-area {
+    height: 220px;
+  }
+  .wolffia .wf-report-stats li {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .wolffia .wf-report-stats li > b {
+    grid-column: 2 / -1;
+  }
+  .wolffia .wf-report-stats li > span:first-of-type {
+    grid-column: 2;
+    border-left: 0;
+    padding-left: 0;
+  }
+}

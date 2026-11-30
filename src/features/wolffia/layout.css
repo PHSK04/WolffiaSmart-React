@@ -431,3 +431,69 @@
 .wf-social .wf-button {
   gap: 10px;
 }
+
+/* Sensor pages: preset or custom chart window, and alert thresholds across the bottom row. */
+.wolffia .wf-range-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wolffia .wf-custom-range {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+}
+.wolffia .wf-custom-range-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+.wolffia .wf-custom-range-fields > .wf-field {
+  flex: 1 1 280px;
+}
+.wolffia .wf-custom-range-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.wolffia .wf-custom-range-arrow {
+  padding-bottom: 8px;
+  font-size: 18px;
+  color: #75806f;
+}
+.wolffia .wf-custom-range-fields > .wf-button {
+  min-height: 40px;
+  border-radius: 999px;
+}
+.wolffia .wf-sensor-layout > .wf-thresholds {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+@media (min-width: 761px) {
+  .wolffia .wf-thresholds form {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) auto minmax(180px, 1fr);
+    align-items: end;
+    gap: 12px 24px;
+  }
+  .wolffia .wf-thresholds form .wf-between {
+    min-height: 49px;
+  }
+  .wolffia .wf-thresholds form .wf-error {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 760px) {
+  .wolffia .wf-custom-range {
+    padding: 14px 16px;
+  }
+  .wolffia .wf-custom-range-arrow {
+    display: none;
+  }
+  .wolffia .wf-custom-range-fields > .wf-button {
+    width: 100%;
+  }
+}

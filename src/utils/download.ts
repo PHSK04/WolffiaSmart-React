@@ -338,6 +338,19 @@ function drawTablePage(params: {
   return rowCount;
 }
 
+/** Quotes a CSV cell and stops spreadsheet apps from running cell text as a formula. */
+function csvCell(value: string | number) {
+  let text = String(value);
+  if (/^[=+\-@]/.test(text)) text = `'${text}`;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/** Downloads rows as a UTF-8 CSV with a byte-order mark, so Excel reads Thai text correctly. */
+export function downloadCsv(filename: string, rows: (string | number)[][]) {
+  const csv = rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+  downloadTextFile(filename, `\uFEFF${csv}`, 'text/csv;charset=utf-8');
+}
+
 export function downloadTextFile(filename: string, content: string, mimeType = 'text/plain;charset=utf-8') {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
