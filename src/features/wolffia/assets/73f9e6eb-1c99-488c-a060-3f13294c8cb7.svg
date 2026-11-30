@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Bell">
+<rect width="38" height="38" rx="19" fill="#1F3B14"/>
+<g id="Frame">
+<path id="Vector" d="M14.5 16C14.5 14.8065 14.9741 13.6619 15.818 12.818C16.6619 11.9741 17.8065 11.5 19 11.5C20.1935 11.5 21.3381 11.9741 22.182 12.818C23.0259 13.6619 23.5 14.8065 23.5 16C23.5 21.25 25.75 22.75 25.75 22.75H12.25C12.25 22.75 14.5 21.25 14.5 16Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#C5EE5F"/>
+<path id="Vector_2" d="M17.725 25.75C17.8505 25.9783 18.0351 26.1688 18.2594 26.3014C18.4837 26.434 18.7394 26.504 19 26.504C19.2606 26.504 19.5163 26.434 19.7406 26.3014C19.9649 26.1688 20.1495 25.9783 20.275 25.75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#C5EE5F"/>
+</g>
+<path id="Badge" d="M31 11C31 12.6569 29.6569 14 28 14C26.3431 14 25 12.6569 25 11C25 9.34315 26.3431 8 28 8C29.6569 8 31 9.34315 31 11Z" fill="#E5484D" stroke-width="2" stroke="white"/>
+</g>
+</svg>

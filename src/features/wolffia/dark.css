@@ -1,0 +1,78 @@
+/* Hand-tuned dark theme. Colour remaps for every rule are in dark.generated.css
+   (npm run theme:dark); this file sets tokens and fixes what a mechanical remap can't. */
+.dark .wolffia {
+  --wf-ink: #e6eee0;
+  --wf-muted: #9aa893;
+  --wf-border: #2f3a2b;
+  --background: 100 18% 7%;
+  --foreground: 90 25% 90%;
+  --card: 100 14% 11%;
+  --card-foreground: 90 25% 90%;
+  --border: 100 12% 20%;
+  --muted: 100 12% 15%;
+  --muted-foreground: 95 8% 62%;
+  color-scheme: dark;
+}
+.dark .wf-dashboard,
+.dark .wolffia.wf-network {
+  background: #0d120b;
+}
+.dark .wf-dashboard-backdrop img {
+  opacity: 0.12;
+}
+.dark .wf-dashboard-backdrop:after {
+  background: #0d120bd9;
+}
+.dark .wf-nav nav {
+  background: #151c12;
+  border-color: #263022;
+}
+/* Primary actions invert the brand pairing (lime fill, dark-green text) so they stand out on dark. */
+.dark .wf-button.wf-primary,
+.dark .wf-nav nav button.active,
+.dark .wf-lang button[aria-pressed='true'] {
+  background: #c5ee5f;
+  color: #13230f;
+}
+.dark .wf-lang,
+.dark .wf-theme-toggle {
+  background: #151c12;
+  border-color: #2f3a2b;
+}
+.dark .wf-auth {
+  background: #0d120b;
+}
+.dark .wf-auth-backdrop > .wf-cover {
+  opacity: 0.35;
+}
+.dark .wf-auth-wash {
+  background:
+    radial-gradient(ellipse at 83% 88%, #c5ee5f26, transparent 40%),
+    linear-gradient(90deg, #0d120bf7 0%, #0d120be6 42%, #0d120bb3 62%, #0d120b66 100%);
+}
+.dark .wf-input-wrap:focus-within {
+  border-color: #86bb51;
+}
+.dark .wf-switch > span {
+  background: #e6eee0;
+}
+/* Card-heading icons are dark-green artwork; lift them so they read on dark chips. */
+.dark .wf-icon-chip:not([class*=' ']) img {
+  filter: invert(1) hue-rotate(180deg) brightness(1.1);
+}
+.dark .wf-control .wf-icon-chip img {
+  filter: none;
+}
+/* The control card keeps its green gradient; the generic panel remap would flatten it. */
+.dark .wolffia .wf-control {
+  background: linear-gradient(126deg, #2c521c 14%, #14290d 86%);
+}
+.dark .wf-bars > div:last-child i {
+  background: #c5ee5f;
+}
+.dark .wf-switch[data-state='checked'] {
+  background: #c5ee5f !important;
+}
+.dark .wf-switch[data-state='checked'] > span {
+  background: #13230f;
+}

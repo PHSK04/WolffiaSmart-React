@@ -1,0 +1,30 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="200" height="176" viewBox="0 0 200 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Arc">
+<path id="Vector" d="M44.85 151.15C33.9403 140.242 26.5103 126.344 23.4996 111.213C20.489 96.082 22.0329 80.3982 27.9362 66.1449C33.8395 51.8915 43.8369 39.7089 56.6642 31.1376C69.4915 22.5663 84.5725 17.9913 100 17.9913C115.427 17.9913 130.508 22.5663 143.336 31.1376C156.163 39.7089 166.161 51.8915 172.064 66.1449C177.967 80.3982 179.511 96.082 176.5 111.213C173.49 126.344 166.06 140.242 155.15 151.15" stroke-width="14" stroke-linecap="round" stroke="url(#paint0_linear_0_122)" stroke-opacity="0.15"/>
+<path id="Vector_2" d="M44.85 40.85C55.7585 29.9432 69.656 22.5159 84.7853 19.5069C99.9147 16.498 115.597 18.0426 129.848 23.9456C144.1 29.8485 156.281 39.8446 164.852 52.6701C173.423 65.4955 177.998 80.5743 178 96" stroke-width="14" stroke="url(#paint1_linear_0_122)" stroke-opacity="0.3"/>
+<path id="Vector_3" d="M44.85 151.15C31.3515 137.644 23.2763 119.656 22.1543 100.594C21.0324 81.5319 26.9417 62.7205 38.7626 47.7244C50.5835 32.7282 67.4947 22.5892 86.2916 19.2285C105.088 15.8678 124.465 19.5189 140.75 29.49" stroke-width="14" stroke-linecap="round" stroke="url(#paint2_linear_0_122)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_122" x1="22" y1="-2.84194e-06" x2="178" y2="-2.84194e-06" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2563EB"/>
+<stop offset="0.25" stop-color="#38BDF8"/>
+<stop offset="0.5" stop-color="#FDBA74"/>
+<stop offset="0.75" stop-color="#F97316"/>
+<stop offset="1" stop-color="#DC2626"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_122" x1="22" y1="-2.5955e-06" x2="178" y2="-2.5955e-06" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2563EB"/>
+<stop offset="0.25" stop-color="#38BDF8"/>
+<stop offset="0.5" stop-color="#FDBA74"/>
+<stop offset="0.75" stop-color="#F97316"/>
+<stop offset="1" stop-color="#DC2626"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_122" x1="22" y1="-2.80222e-06" x2="178" y2="-2.80222e-06" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2563EB"/>
+<stop offset="0.25" stop-color="#38BDF8"/>
+<stop offset="0.5" stop-color="#FDBA74"/>
+<stop offset="0.75" stop-color="#F97316"/>
+<stop offset="1" stop-color="#DC2626"/>
+</linearGradient>
+</defs>
+</svg>

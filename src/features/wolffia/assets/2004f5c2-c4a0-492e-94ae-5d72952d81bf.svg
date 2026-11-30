@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="158" height="30" viewBox="0 0 158 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Spark" clip-path="url(#clip0_0_131)">
+<path id="Vector" d="M0 27L26.3 21L52.7 15L79 27L105.3 3L131.7 9L158 21V30H0V27Z" fill="url(#paint0_linear_0_131)"/>
+<path id="Vector_2" d="M0 27L26.3 21L52.7 15L79 27L105.3 3L131.7 9L158 21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2BB3C0"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_131" x1="0" y1="3" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2BB3C0" stop-opacity="0.35"/>
+<stop offset="1" stop-color="#2BB3C0" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_0_131">
+<rect width="158" height="30" fill="white"/>
+</clipPath>
+</defs>
+</svg>

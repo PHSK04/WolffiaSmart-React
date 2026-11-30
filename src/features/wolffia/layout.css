@@ -1,0 +1,433 @@
+/* Content sets card height. Viewport width only changes the arrangement. */
+.wolffia.wf-dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  gap: 20px;
+  padding: 24px clamp(24px, 3.125vw, 56px) 32px;
+}
+.wolffia .wf-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(340px, 1.35fr) minmax(280px, 1fr);
+  gap: 20px;
+  flex: none;
+  min-height: 620px;
+}
+.wolffia .wf-sensor-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 380fr) minmax(340px, 460fr) minmax(280px, 320fr);
+  grid-template-rows: auto auto;
+  gap: 20px;
+  flex: none;
+  align-items: stretch;
+}
+.wolffia .wf-current {
+  grid-column: 1;
+  min-height: 330px;
+}
+.wolffia .wf-trend {
+  grid-column: 2 / 4;
+  min-height: 330px;
+}
+.wolffia .wf-sensor-device,
+.wolffia .wf-water-quality,
+.wolffia .wf-thresholds {
+  grid-column: auto;
+  min-height: 244px;
+}
+.wolffia .wf-water-quality .wf-stat-grid {
+  flex: none;
+}
+.wolffia .wf-water-quality .wf-stat-grid b {
+  font-size: 14px;
+}
+.wolffia .wf-water-quality .wf-notice {
+  margin-top: 0;
+  font-size: 13px;
+  padding: 12px 14px;
+}
+.wolffia .wf-device-body {
+  align-items: center;
+  gap: 16px;
+}
+.wolffia .wf-reports-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 20px;
+  flex: none;
+  min-height: 0;
+  align-items: start;
+}
+.wolffia .wf-reports-grid > .wf-form-stack > .wf-panel {
+  flex: none;
+}
+.wolffia[data-screen='devices'] > .wf-panel {
+  flex: none;
+  min-height: 0;
+}
+.wolffia[data-screen='devices'] .wf-table td {
+  padding: 14px 16px;
+}
+.wolffia .wf-summary-grid {
+  gap: 20px;
+}
+.wolffia .wf-monthly {
+  min-height: 260px;
+}
+@media (min-width: 1700px) {
+  .wolffia.wf-dashboard {
+    padding-left: max(48px, calc((100vw - 1600px) / 2));
+    padding-right: max(48px, calc((100vw - 1600px) / 2));
+  }
+}
+@media (max-width: 1100px) {
+  .wolffia.wf-dashboard {
+    padding: 20px 24px 32px;
+  }
+  .wolffia .wf-overview-grid {
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 1.5fr);
+    min-height: 0;
+  }
+  .wolffia .wf-sensor-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .wolffia .wf-current {
+    grid-column: 1;
+  }
+  .wolffia .wf-trend {
+    grid-column: 2;
+  }
+  .wolffia .wf-thresholds {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+  .wolffia .wf-reports-grid {
+    grid-template-columns: 1fr;
+  }
+  .wolffia .wf-summary-grid {
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .wolffia.wf-dashboard {
+    padding: 16px 16px 64px;
+    gap: 16px;
+  }
+  .wolffia .wf-overview-grid,
+  .wolffia .wf-sensor-layout,
+  .wolffia .wf-reports-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .wolffia .wf-current,
+  .wolffia .wf-trend,
+  .wolffia .wf-thresholds {
+    grid-column: auto;
+  }
+  .wolffia .wf-sensor-device,
+  .wolffia .wf-water-quality {
+    min-height: 0;
+  }
+  .wolffia .wf-water-quality .wf-stat-grid {
+    grid-template-columns: 1fr;
+  }
+  .wolffia .wf-water-quality .wf-stat-grid > div {
+    min-height: 56px;
+    padding: 12px;
+  }
+  .wolffia .wf-device-body > img {
+    width: 100px;
+    height: 120px;
+  }
+}
+/* Match sensor header badges to the reference and keep white glyphs legible. */
+.wolffia[data-screen='ec'] .wf-current .wf-icon-chip,
+.wolffia[data-screen='ec'] .wf-trend .wf-icon-chip {
+  background: #eab308;
+}
+.wolffia[data-screen='ec'] .wf-sensor-device .wf-icon-chip {
+  background: #64775c;
+}
+
+/* Keep navigation and cards on the same responsive breakpoints. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .wolffia .wf-nav {
+    flex-wrap: wrap;
+  }
+  .wolffia .wf-nav nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .wolffia .wf-nav nav button {
+    flex: 1;
+  }
+  .wolffia .wf-control {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .wolffia .wf-control .wf-card-heading,
+  .wolffia .wf-control .wf-rack {
+    grid-column: 1;
+  }
+  .wolffia .wf-control .wf-mode-tabs,
+  .wolffia .wf-control .wf-control-device,
+  .wolffia .wf-control .wf-tanks,
+  .wolffia .wf-control > .wf-notice,
+  .wolffia .wf-control .wf-cabinet-note {
+    grid-column: 2;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .wolffia .wf-sensor-device,
+  .wolffia .wf-water-quality,
+  .wolffia .wf-thresholds {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+  .wolffia .wf-device-body > img {
+    width: 128px;
+    height: 128px;
+  }
+  .wolffia .wf-overview-grid {
+    grid-template-columns: minmax(220px, 1fr) minmax(360px, 1.5fr);
+  }
+}
+@media (max-width: 760px) {
+  .wolffia .wf-control {
+    grid-column: auto;
+  }
+  .wolffia .wf-sensor-layout > * {
+    min-width: 0;
+  }
+  .wolffia .wf-page-heading > .wf-inline {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .wolffia .wf-table-scroll {
+    overscroll-behavior-x: contain;
+  }
+}
+@media (max-width: 360px) {
+  .wolffia.wf-dashboard {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .wolffia .wf-sensor-tile {
+    gap: 8px;
+  }
+  .wolffia .wf-mini-gauge {
+    width: 84px;
+    flex-basis: 84px;
+  }
+  .wolffia .wf-sensor-info .wf-between {
+    flex-wrap: wrap;
+  }
+  .wolffia .wf-sensor-info .wf-value {
+    font-size: 26px;
+  }
+}
+
+/* Desktop: overview and sensor grids fill the viewport height; contents grow with the cards. */
+@media (min-width: 1101px) and (min-height: 760px) {
+  .wolffia[data-screen='overview'] .wf-overview-grid {
+    flex: 1 1 auto;
+    min-height: 620px;
+    max-height: 1080px;
+  }
+  .wolffia[data-screen='overview'] .wf-overview-grid > .wf-panel {
+    min-height: 0;
+  }
+  .wolffia[data-screen='overview'] .wf-camera-feed {
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+  .wolffia[data-screen='overview'] .wf-sensor-tile {
+    min-height: 0;
+    padding: clamp(12px, 1.6vh, 22px) clamp(14px, 1.2vw, 22px);
+  }
+  .wolffia[data-screen='overview'] .wf-rack {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 170px;
+  }
+  .wolffia[data-screen='overview'] .wf-control > .wf-button {
+    margin-top: auto;
+  }
+  .wolffia[data-screen='overview'] .wf-value {
+    font-size: clamp(29px, 3.4vh, 46px);
+  }
+  .wolffia .wf-sensor-layout {
+    flex: 1 1 auto;
+    grid-template-rows: minmax(330px, 1fr) auto;
+    max-height: 1180px;
+  }
+  .wolffia .wf-sensor-layout > .wf-panel {
+    min-height: 0;
+  }
+  .wolffia .wf-sensor-layout .wf-trend-chart {
+    min-height: 0;
+  }
+  .wolffia .wf-sensor-layout .wf-current .wf-large-gauge {
+    margin: auto;
+  }
+  .wolffia .wf-sensor-layout .wf-current .wf-stat-grid {
+    margin-top: 0;
+  }
+}
+@media (min-width: 1101px) and (min-height: 1000px) {
+  .wolffia[data-screen='overview'] .wf-mini-gauge {
+    transform: scale(1.3);
+    margin: 15px 20px;
+  }
+}
+
+/* Large sensor gauge: scales with the card; scale ticks and threshold notches. */
+.wolffia .wf-current .wf-large-gauge {
+  width: clamp(220px, 19vw, 300px);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 200 / 172;
+  margin: 18px auto 8px;
+}
+.wolffia .wf-current .wf-large-gauge .wf-motion-gauge {
+  width: 100%;
+  height: auto;
+  top: -4.5%;
+}
+.wolffia .wf-current .wf-large-gauge > div {
+  top: 27%;
+}
+.wolffia .wf-current .wf-large-gauge b {
+  font-size: clamp(40px, 3.4vw, 58px);
+}
+.wolffia .wf-current .wf-large-gauge small {
+  font-size: clamp(14px, 1vw, 17px);
+}
+.wolffia .wf-current .wf-large-gauge > span {
+  left: 20%;
+  bottom: -2px;
+  font-size: 12px;
+}
+.wolffia .wf-current .wf-large-gauge > span:last-child {
+  left: auto;
+  right: 20%;
+}
+.wf-gauge-scale line {
+  stroke: #9aa596;
+  stroke-linecap: round;
+}
+.wf-gauge-scale .minor {
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.wf-gauge-scale .major {
+  stroke-width: 1.5;
+  opacity: 0.8;
+}
+.wf-gauge-band {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+.wf-gauge-band.ok {
+  opacity: 0.6;
+}
+.wf-gauge-threshold .notch {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.wf-gauge-threshold .mark {
+  stroke: #13230f;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.wf-gauge-threshold text {
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #13230f;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+/* Language and light/dark switches */
+.wf-prefs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.wf-lang {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--wf-border);
+  border-radius: 999px;
+  background: #fff;
+}
+.wf-lang button {
+  min-width: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wf-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.wf-lang button[aria-pressed='true'] {
+  background: var(--wf-brand);
+  color: #fff;
+}
+.wf-theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--wf-border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--wf-ink);
+}
+.wf-lang button:focus-visible,
+.wf-theme-toggle:focus-visible {
+  outline: 2px solid #6ca53d;
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .wf-nav .wf-brand small {
+    display: none;
+  }
+  .wf-lang button {
+    min-width: 28px;
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+  .wf-theme-toggle,
+  .wf-nav-actions .wf-nav-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 400px) {
+  .wf-nav .wf-brand b {
+    display: none;
+  }
+}
+.wf-social .wf-button svg,
+.wf-social-live button svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.wf-social .wf-button {
+  gap: 10px;
+}

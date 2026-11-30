@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Bell">
+<rect x="0.5" y="0.5" width="39" height="39" rx="19.5" fill="white"/>
+<rect x="0.5" y="0.5" width="39" height="39" rx="19.5" stroke="#E2E8DC"/>
+<g id="Frame">
+<path id="Vector" d="M15.5 17C15.5 15.8065 15.9741 14.6619 16.818 13.818C17.6619 12.9741 18.8065 12.5 20 12.5C21.1935 12.5 22.3381 12.9741 23.182 13.818C24.0259 14.6619 24.5 15.8065 24.5 17C24.5 22.25 26.75 23.75 26.75 23.75H13.25C13.25 23.75 15.5 22.25 15.5 17Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#13230F"/>
+<path id="Vector_2" d="M18.725 26.75C18.8505 26.9783 19.0351 27.1688 19.2594 27.3014C19.4837 27.434 19.7394 27.504 20 27.504C20.2606 27.504 20.5163 27.434 20.7406 27.3014C20.9649 27.1688 21.1495 26.9783 21.275 26.75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#13230F"/>
+</g>
+<path id="Badge" d="M31 11C31 12.6569 29.6569 14 28 14C26.3431 14 25 12.6569 25 11C25 9.34315 26.3431 8 28 8C29.6569 8 31 9.34315 31 11Z" fill="#E5484D" stroke-width="2" stroke="white"/>
+</g>
+</svg>
